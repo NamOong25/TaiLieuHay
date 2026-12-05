@@ -1,0 +1,56 @@
+# Checklist triển khai TaiLieuHay
+
+File này theo dõi tiến độ từ thiết kế giao diện đến triển khai và kiểm thử. Đánh dấu `[x]` khi đầu việc đã hoàn thành. Ảnh mẫu và giao diện chạy trên web được theo dõi riêng.
+
+## 1. Giao diện
+
+### Ảnh mẫu đã có
+
+- [x] Trang chủ với video nổi bật và lối vào danh sách khóa học.
+- [x] Trang danh sách khóa học với ô tìm kiếm và bộ lọc theo mục tiêu TOEIC.
+- [x] Trang xem bài học với trình phát, danh sách bài học và điều hướng bài trước, bài tiếp theo.
+- [x] Trang đăng ký và trang đăng nhập bằng tên đăng nhập và mật khẩu.
+- [x] Trang quản trị với danh sách tài khoản, chỉnh vai trò và cấp quyền xem video.
+- [x] Mẫu quản trị có lịch sử video theo tên đăng nhập, thời gian xem thực tế, độ dài video và lần xem gần nhất.
+
+### Dựng giao diện trên web
+
+- [ ] Cập nhật trang chủ, danh sách khóa học và trang xem bài học theo ảnh mẫu.
+- [ ] Dựng trang đăng ký và đăng nhập.
+- [ ] Dựng trang quản trị tài khoản, vai trò, quyền xem và lịch sử xem.
+- [ ] Dựng trạng thái dành cho người chưa đăng nhập và tài khoản chưa được cấp quyền xem.
+- [ ] Kiểm tra giao diện trên máy tính và điện thoại, giữ phối màu đỏ rượu và kem.
+
+Đã có khung HTML cho trang chủ, danh sách khóa học và trang xem bài học trong thư mục dự án. Các mục triển khai trên chỉ đánh dấu sau khi giao diện được cập nhật theo ảnh mẫu và kiểm tra trên web.
+
+## 2. Đăng ký và đăng nhập
+
+- [ ] Cho phép đăng ký bằng tên đăng nhập duy nhất và mật khẩu, dùng tài khoản riêng của TaiLieuHay.
+- [ ] Lưu mật khẩu dưới dạng băm, kiểm tra đăng nhập, duy trì phiên và hỗ trợ đăng xuất.
+- [ ] Bảo vệ trang và các thao tác quản trị bằng vai trò quản trị viên.
+
+## 3. Quản lý tài khoản và quyền xem video
+
+- [ ] Cho quản trị viên tìm tài khoản theo tên đăng nhập và đổi vai trò.
+- [ ] Cho quản trị viên thiết lập quyền xem mặc định theo vai trò và cấp hoặc thu hồi quyền riêng cho từng tài khoản.
+- [ ] Áp dụng quyền riêng trước quyền mặc định theo vai trò và hiển thị quyền xem thực tế trong danh sách tài khoản.
+- [ ] Kiểm tra quyền xem trên máy chủ dựa vào tài khoản đang đăng nhập trước khi cấp quyền phát video.
+
+## 4. Video và trình phát
+
+- [ ] Đối chiếu danh sách video trên Drive với từng khóa học và bài học.
+- [ ] Kiểm tra phương án phát video có thể xác thực quyền truy cập và ghi nhận thời gian phát thực tế.
+- [ ] Gắn video vào đúng bài học và kiểm tra phát, chuyển bài trước và chuyển bài tiếp theo.
+
+## 5. Lịch sử xem theo tài khoản
+
+- [ ] Ghi nhận thời gian phát của từng video theo tài khoản đang đăng nhập, cộng dồn qua các lần xem và lưu thời điểm xem gần nhất.
+- [ ] Bỏ qua thời gian tạm dừng, chờ tải và phần video bị tua qua khi tính thời gian xem thực tế.
+- [ ] Cho quản trị viên mở lịch sử theo tên đăng nhập để xem từng video, thời gian xem thực tế, độ dài video và lần xem gần nhất.
+
+## 6. Kiểm thử và cập nhật tiến độ
+
+- [ ] Kiểm thử trọn luồng đăng ký → đăng nhập → được cấp quyền → xem video → quản trị viên kiểm tra lịch sử xem.
+- [ ] Kiểm thử tài khoản chưa có quyền, bị thu hồi quyền và người dùng mở trực tiếp bài học.
+- [ ] Kiểm thử cách tính thời gian xem khi tạm dừng, tua, xem tiếp và xem lại.
+- [ ] Cập nhật checklist và commit bằng tiếng Việt sau mỗi phần hoàn thành.
