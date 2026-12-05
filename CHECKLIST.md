@@ -2,6 +2,8 @@
 
 File này theo dõi tiến độ từ thiết kế giao diện đến triển khai và kiểm thử. Đánh dấu `[x]` khi đầu việc đã hoàn thành. Ảnh mẫu và giao diện chạy trên web được theo dõi riêng.
 
+Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau đó triển khai lần lượt các phần từ mục 2 đến mục 6. Chỉ bắt đầu dựng giao diện khi đã chốt mẫu và có tín hiệu “go”.
+
 ## 1. Giao diện
 
 ### Ảnh mẫu đã có
