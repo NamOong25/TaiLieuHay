@@ -8,7 +8,7 @@
   --muted: #e9c5ae;
   --ink: #7b0e13;
   --green: #52dc91;
-  --heading: "Georgia", serif;
+  --heading: "Noto Serif", "Times New Roman", "Liberation Serif", serif;
   --body: "Segoe UI", Arial, sans-serif;
   --mono: "Consolas", monospace;
 }
