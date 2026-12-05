@@ -1,0 +1,12 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    fs: {
+      allow: ['./', '../assets/', '../styles.css'].map((path) => fileURLToPath(new URL(path, import.meta.url))),
+    },
+  },
+});
