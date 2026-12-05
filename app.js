@@ -34,16 +34,53 @@ function navigation(active) {
   return `<nav class="site-nav" aria-label="${active ? 'Điều hướng chính' : 'Điều hướng cuối trang'}">${links.map(([key, url, title]) => `<a href="${url}"${active === key ? ' aria-current="page"' : ''}>${title}</a>`).join('')}</nav>`;
 }
 
-function renderShell() {
+async function authRequest(action, payload) {
+  if (location.protocol === 'file:') throw new Error('Hãy chạy máy chủ TaiLieuHay để dùng tài khoản.');
+  const options = payload === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  };
+  let response;
+  try {
+    response = await fetch(`/api/auth/${action}`, options);
+  } catch {
+    throw new Error('Không kết nối được máy chủ TaiLieuHay. Vui lòng thử lại.');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message ?? 'Máy chủ gặp lỗi. Vui lòng thử lại.');
+  return data;
+}
+
+function renderShell(user) {
   const auth = ['login', 'register'].includes(page);
   const admin = page === 'admin';
-  let header = `<div class="shell header-layout">${brand()}${navigation(page)}<a class="button button-primary" href="login.html">Đăng nhập</a></div>`;
+  const account = user
+    ? `<div class="account-controls">${user.role === 'admin' && !admin ? '<a href="admin.html">Quản trị</a>' : ''}<span class="account-name"></span><button class="button button-outline" type="button" id="logout">Đăng xuất</button></div>`
+    : '<a class="button button-primary" href="login.html">Đăng nhập</a>';
+  let header = `<div class="shell header-layout">${brand()}${navigation(page)}${account}</div>`;
 
   if (auth || admin) {
-    header = `<div class="shell simple-header">${brand()}<a class="return-home" href="index.html">${icon('back')} ${admin ? 'Về trang web' : 'Về trang chủ'}</a>${admin ? `<span class="admin-identity">${icon('user')} Quản trị viên</span>` : ''}</div>`;
+    header = `<div class="shell simple-header">${brand()}<a class="return-home" href="index.html">${icon('back')} ${admin ? 'Về trang web' : 'Về trang chủ'}</a>${admin && user ? account : ''}</div>`;
   }
 
   select('#site-header').innerHTML = header;
+  const logout = select('#logout');
+  if (logout) {
+    const name = select('.account-name');
+    name.textContent = user.username;
+    name.title = user.username;
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      try {
+        await authRequest('logout', {});
+        location.assign('/index.html');
+      } catch (error) {
+        const status = select('#logout-feedback');
+        status.textContent = error.message;
+        logout.disabled = false;
+      }
+    });
+    select('#site-header').insertAdjacentHTML('beforeend', '<p class="shell form-feedback logout-feedback" id="logout-feedback" role="status"></p>');
+  }
   const footer = select('#site-footer');
   if (footer) {
     footer.innerHTML = `<div class="shell footer-layout"><p><a class="brand footer-brand" href="index.html">TaiLieuHay</a><span class="footer-copy"> — Nền tảng video luyện thi TOEIC</span></p>${auth ? '' : navigation()}</div>`;
@@ -125,7 +162,7 @@ function renderCourses() {
   update();
 }
 
-function renderLesson() {
+function renderLesson(user) {
   const course = courses.find(({ id }) => id === query.get('course')) ?? courses[1];
   const requested = query.get('video') ?? (course.id === 'listening' ? 'questions' : course.lessons[0]);
   const current = course.lessons.includes(requested) ? requested : course.lessons[0];
@@ -134,6 +171,8 @@ function renderLesson() {
   const denied = query.get('access') === 'denied';
   const access = denied ? 'denied' : undefined;
   const path = (id) => lessonUrl(course.id, id, access);
+  const returnLesson = `/${path(current)}`;
+  const login = authPageUrl('login', returnLesson);
   document.title = `${lesson.title} | TaiLieuHay`;
 
   select('#breadcrumbs').innerHTML = `<a href="courses.html">Khóa học</a>${icon('chevron')}<span>${course.title}</span>`;
@@ -142,9 +181,9 @@ function renderLesson() {
       ${image(lesson.image, '', true)}
       <div class="access-card" id="play-access"${denied ? '' : ' hidden'}>
         <span class="round-button">${icon('lock')}</span>
-        <h2>${denied ? 'Bạn chưa được cấp quyền xem' : 'Đăng nhập để xem bài học'}</h2>
-        <p>${denied ? 'Liên hệ quản trị viên để được cấp quyền xem video.' : 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'}</p>
-        <a class="button button-primary" href="${denied ? 'courses.html' : 'login.html'}">${denied ? 'Về danh sách khóa học' : 'Đăng nhập'}</a>
+        <h2>${denied ? 'Bạn chưa được cấp quyền xem' : user ? 'Video chưa được gắn' : 'Đăng nhập để xem bài học'}</h2>
+        <p>${denied ? 'Liên hệ quản trị viên để được cấp quyền xem video.' : user ? 'Bạn có thể tiếp tục duyệt danh sách khóa học.' : 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'}</p>
+        <a class="button button-primary" href="${denied || user ? 'courses.html' : login}">${denied || user ? 'Về danh sách khóa học' : 'Đăng nhập'}</a>
       </div>
       ${denied ? '' : `<button type="button" class="round-button screen-play" aria-label="Mở bài học">${icon('play')}</button>`}
     </div>
@@ -170,11 +209,40 @@ function renderLesson() {
   select('#playlist').innerHTML = `<div class="playlist-heading"><h2 id="playlist-title">Danh sách bài học</h2><span class="duration">${course.lessons.length} bài mẫu</span></div><ol class="playlist-items">${course.lessons.map((id, position) => `<li><a class="playlist-item" href="${path(id)}"${id === current ? ' aria-current="true"' : ''}>${icon(id === current ? 'play' : 'circlePlay')}<span>${String(position + 1).padStart(2, '0')}. ${lessons[id].title}<span class="duration">${lessons[id].length}${id === current ? ' · Bài hiện tại' : ''}</span></span></a></li>`).join('')}</ol>`;
 }
 
-function renderAuth() {
+function safeReturn(value) {
+  if (typeof value !== 'string' || !value.startsWith('/')) return null;
+  try {
+    const target = new URL(value, location.origin);
+    if (target.origin !== location.origin || !['/index.html', '/courses.html', '/lesson.html', '/admin.html'].includes(target.pathname)) return null;
+    return target.pathname + target.search;
+  } catch {
+    return null;
+  }
+}
+
+function authPageUrl(target, next, created = false) {
+  const params = new URLSearchParams();
+  if (next) params.set('next', next);
+  if (created) params.set('created', '1');
+  return `${target}.html${params.size ? `?${params}` : ''}`;
+}
+
+function renderAuth(user) {
   const registration = page === 'register';
   const form = select('#auth-form');
   const password = form.elements.namedItem('password');
   const confirmation = form.elements.namedItem('confirmation');
+  const feedback = select('#auth-feedback');
+  const submit = form.querySelector('[type="submit"]');
+  const next = safeReturn(query.get('next'));
+  const destination = (account) => next ?? (account.role === 'admin' ? '/admin.html' : '/courses.html');
+  if (user) {
+    location.replace(destination(user));
+    return;
+  }
+
+  select('.auth-switch a').href = authPageUrl(registration ? 'login' : 'register', next);
+  if (!registration && query.get('created') === '1') feedback.textContent = 'Tài khoản đã được tạo. Bạn có thể đăng nhập.';
   form.querySelectorAll('[data-toggle-password]').forEach((button) => {
     button.innerHTML = icon('eye');
     button.addEventListener('click', () => {
@@ -193,13 +261,29 @@ function renderAuth() {
     form.addEventListener('input', checkConfirmation);
   }
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    select('#auth-feedback').textContent = `Đây là bản xem trước. Chức năng ${registration ? 'đăng ký' : 'đăng nhập'} sẽ hoạt động khi máy chủ được kết nối.`;
+    if (submit.disabled) return;
+    submit.disabled = true;
+    feedback.textContent = '';
+    try {
+      const data = await authRequest(registration ? 'register' : 'login', Object.fromEntries(new FormData(form)));
+      if (registration) location.assign(authPageUrl('login', next, true));
+      else location.assign(destination(data.user));
+    } catch (error) {
+      feedback.textContent = error.message;
+      submit.disabled = false;
+    }
   });
-  form.querySelector('[type="submit"]').disabled = false;
+  submit.disabled = false;
 }
 
-renderShell();
 const pages = { home: renderHome, courses: renderCourses, lesson: renderLesson, login: renderAuth, register: renderAuth };
-pages[page]?.();
+
+async function startPage() {
+  const session = await authRequest('session').catch(() => ({ user: null }));
+  renderShell(session.user);
+  pages[page]?.(session.user);
+}
+
+startPage();

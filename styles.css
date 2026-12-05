@@ -76,6 +76,10 @@ svg { display: block; flex: none; width: 1em; height: 1em; }
 }
 .site-nav a:hover { color: white; }
 .header-layout > .button { justify-self: end; }
+.account-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px 12px; min-width: 0; font-size: 14px; }
+.account-controls a:hover { text-decoration: underline; }
+.account-name { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logout-feedback { padding-bottom: 10px; text-align: right; }
 .site-footer { background: var(--deep); border-top: 1px solid var(--line); }
 .footer-layout {
   min-height: 88px;
@@ -303,6 +307,7 @@ svg { display: block; flex: none; width: 1em; height: 1em; }
 .auth-content form, .account-editor { display: grid; }
 .auth-content form { margin-top: 20px; }
 .auth-content label, .account-editor label { margin: 12px 0 6px; font-weight: 700; }
+.auth-hint { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .auth-content input, .admin-toolbar input, .admin-toolbar select, .account-editor select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--cream); }
 .auth-content input::placeholder, .admin-toolbar input::placeholder { color: var(--muted); opacity: 1; }
 .password-field { position: relative; }
@@ -395,6 +400,8 @@ svg { display: block; flex: none; width: 1em; height: 1em; }
   .header-layout { grid-template-columns: 1fr auto; padding-block: 12px 6px; }
   .site-header .site-nav { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: 24px; }
   .header-layout .button { font-size: 13px; min-height: 36px; padding-inline: 14px; }
+  .account-controls { gap: 4px 8px; font-size: 12px; }
+  .account-name { max-width: 10ch; }
   .brand { font-size: 18px; gap: 8px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; font-size: 20px; }
   .hero-actions { gap: 8px; }

@@ -27,9 +27,11 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 
 ## 2. Đăng ký và đăng nhập
 
-- [ ] Cho phép đăng ký bằng tên đăng nhập duy nhất và mật khẩu, dùng tài khoản riêng của TaiLieuHay.
-- [ ] Lưu mật khẩu dưới dạng băm, kiểm tra đăng nhập, duy trì phiên và hỗ trợ đăng xuất.
-- [ ] Bảo vệ trang và các thao tác quản trị bằng vai trò quản trị viên.
+- [x] Cho phép đăng ký bằng tên đăng nhập duy nhất và mật khẩu, dùng tài khoản riêng của TaiLieuHay.
+- [x] Lưu mật khẩu dưới dạng băm, kiểm tra đăng nhập, duy trì phiên và hỗ trợ đăng xuất.
+- [x] Bảo vệ trang và các thao tác quản trị bằng vai trò quản trị viên.
+
+Đã kiểm tra đăng ký, đăng nhập, duy trì phiên, đăng xuất và quyền mở trang quản trị. Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
 
 ## 3. Quản lý tài khoản và quyền xem video
 
