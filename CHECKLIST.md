@@ -25,13 +25,22 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 
 Đã kiểm tra sáu trang ở độ rộng 1440, 390 và 360 px, gồm tìm kiếm, bộ lọc, chuyển bài, biểu mẫu và thao tác quản trị minh họa. Giao diện dùng logo chim do người dùng cung cấp. Tài khoản và lịch sử xem trong bản giao diện là dữ liệu mẫu.
 
+### Chuyển giao diện sang React
+
+- [x] Chuyển trang chủ, khóa học, bài học, đăng nhập, đăng ký và quản trị sang React.
+- [x] Dùng lại logo, ảnh và CSS, kiểm tra liên kết cũ và điều hướng giữa các trang.
+- [x] Đóng gói bản React và kiểm tra trên Chromium ở độ rộng 1440, 390 và 360 px.
+- [ ] Kết nối giao diện React với API Spring Boot sau khi backend sẵn sàng.
+
+Kiến trúc tiếp theo dùng React, Spring Boot và MariaDB. Bản React hiện kiểm tra biểu mẫu tại trình duyệt và dùng dữ liệu mẫu cho trang quản trị.
+
 ## 2. Đăng ký và đăng nhập
 
 - [x] Cho phép đăng ký bằng tên đăng nhập duy nhất và mật khẩu, dùng tài khoản riêng của TaiLieuHay.
 - [x] Lưu mật khẩu dưới dạng băm, kiểm tra đăng nhập, duy trì phiên và hỗ trợ đăng xuất.
 - [x] Bảo vệ trang và các thao tác quản trị bằng vai trò quản trị viên.
 
-Đã kiểm tra đăng ký, đăng nhập, duy trì phiên, đăng xuất và quyền mở trang quản trị. Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
+Các mục đã đánh dấu ở trên áp dụng cho bản Node.js hiện có. Đã kiểm tra đăng ký, đăng nhập, duy trì phiên, đăng xuất và quyền mở trang quản trị trên bản đó. Phần triển khai tương ứng trên Spring Boot và MariaDB sẽ làm sau giao diện React. Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
 
 ## 3. Quản lý tài khoản và quyền xem video
 
