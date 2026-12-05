@@ -17,13 +17,13 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 
 ### Dựng giao diện trên web
 
-- [ ] Cập nhật trang chủ, danh sách khóa học và trang xem bài học theo ảnh mẫu.
-- [ ] Dựng trang đăng ký và đăng nhập.
-- [ ] Dựng trang quản trị tài khoản, vai trò, quyền xem và lịch sử xem.
-- [ ] Dựng trạng thái dành cho người chưa đăng nhập và tài khoản chưa được cấp quyền xem.
-- [ ] Kiểm tra giao diện trên máy tính và điện thoại, giữ phối màu đỏ rượu và kem.
+- [x] Cập nhật trang chủ, danh sách khóa học và trang xem bài học theo ảnh mẫu.
+- [x] Dựng trang đăng ký và đăng nhập.
+- [x] Dựng trang quản trị tài khoản, vai trò, quyền xem và lịch sử xem.
+- [x] Dựng trạng thái dành cho người chưa đăng nhập và tài khoản chưa được cấp quyền xem.
+- [x] Kiểm tra giao diện trên máy tính và điện thoại, giữ phối màu đỏ rượu và kem.
 
-Đã có khung HTML cho trang chủ, danh sách khóa học và trang xem bài học trong thư mục dự án. Các mục triển khai trên chỉ đánh dấu sau khi giao diện được cập nhật theo ảnh mẫu và kiểm tra trên web.
+Đã kiểm tra sáu trang ở độ rộng 1440, 390 và 360 px, gồm tìm kiếm, bộ lọc, chuyển bài, biểu mẫu và thao tác quản trị minh họa. Giao diện dùng logo chim do người dùng cung cấp. Tài khoản và lịch sử xem trong bản giao diện là dữ liệu mẫu.
 
 ## 2. Đăng ký và đăng nhập
 

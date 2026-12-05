@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#790d13">
+  <title>Quản trị | TaiLieuHay</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body data-page="admin">
+  <header class="site-header" id="site-header"></header>
+  <div class="admin-layout">
+    <nav class="admin-nav" aria-label="Điều hướng quản trị">
+      <button class="admin-nav-button" type="button" data-view="accounts" aria-pressed="true">Tài khoản người dùng</button>
+      <button class="admin-nav-button" type="button" data-view="roles" aria-pressed="false">Vai trò &amp; quyền xem</button>
+    </nav>
+    <main class="admin-main">
+      <section id="accounts-view" aria-labelledby="accounts-title">
+        <h1 id="accounts-title">Quản lý tài khoản người dùng</h1>
+        <p class="admin-intro">Tìm theo tên đăng nhập, cấp quyền và xem lịch sử học. Bản xem trước dùng dữ liệu minh họa.</p>
+        <div class="admin-toolbar" role="search">
+          <div class="admin-search"><label class="sr-only" for="account-search">Tìm theo tên đăng nhập</label><input type="search" id="account-search" placeholder="Tìm theo tên đăng nhập" autocomplete="off"></div>
+          <label class="sr-only" for="role-filter">Lọc theo vai trò</label>
+          <select id="role-filter"><option value="all">Tất cả vai trò</option></select>
+        </div>
+        <div class="account-layout">
+          <div class="table-scroll admin-panel" role="region" aria-label="Bảng tài khoản" tabindex="0">
+            <table><thead><tr><th scope="col">Tên đăng nhập</th><th scope="col">Vai trò</th><th scope="col">Quyền theo tài khoản</th><th scope="col">Quyền xem video</th><th scope="col">Thao tác</th></tr></thead><tbody id="account-list"></tbody></table>
+          </div>
+          <form id="account-editor" class="admin-panel account-editor">
+            <h2>Chỉnh quyền tài khoản</h2>
+            <p class="editor-caption">Tên đăng nhập</p><p id="editing-name" class="editing-name"></p>
+            <label for="editing-role">Vai trò</label><select id="editing-role" name="role"></select>
+            <label for="editing-access">Quyền theo tài khoản</label>
+            <select id="editing-access" name="access"><option value="inherit">Theo vai trò</option><option value="allow">Cho phép</option><option value="deny">Chặn</option></select>
+            <p class="editor-caption">Quyền tài khoản được ưu tiên hơn quyền theo vai trò.</p>
+            <button class="button button-primary" type="submit">Lưu thay đổi</button>
+            <p class="form-feedback" id="admin-feedback" role="status"></p>
+          </form>
+        </div>
+        <section class="admin-panel history-panel" aria-labelledby="watch-history-title">
+          <div class="history-heading"><h2 id="watch-history-title" tabindex="-1">Lịch sử xem video</h2><span class="badge" id="watch-count"></span></div>
+          <p class="editor-caption">Chỉ tính thời gian video thực sự phát.</p>
+          <div class="table-scroll" role="region" aria-label="Bảng lịch sử xem video" tabindex="0">
+            <table><thead><tr><th scope="col">Video</th><th scope="col">Thời gian xem thực tế</th><th scope="col">Độ dài video</th><th scope="col">Xem gần nhất</th></tr></thead><tbody id="watch-list"></tbody></table>
+          </div>
+        </section>
+      </section>
+      <section id="roles-view" aria-labelledby="roles-title" hidden>
+        <h1 id="roles-title">Vai trò &amp; quyền xem</h1>
+        <p class="admin-intro">Đặt quyền xem mặc định cho từng vai trò trong bản xem trước.</p>
+        <div class="admin-panel roles-panel" id="role-permissions"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

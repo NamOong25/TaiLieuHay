@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#790d13">
+  <link rel="icon" href="assets/logo.png">
+  <title>Khóa học TOEIC | TaiLieuHay</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-page="courses">
+  <header class="site-header" id="site-header"></header>
+  <main>
+    <section class="course-intro">
+      <div class="shell course-intro-layout">
+        <div>
+          <p class="eyebrow">Lộ trình video TOEIC</p>
+          <h1>Danh sách khóa học TOEIC</h1>
+          <p>Chọn khóa học phù hợp với điểm số hiện tại để xem chuỗi video bài giảng theo từng chuyên đề.</p>
+        </div>
+        <form class="course-search" id="course-search" role="search">
+          <label class="sr-only" for="course-query">Tìm khóa học</label>
+          <input id="course-query" type="search" placeholder="Tìm khóa học (VD: Part 5, ETS...)" autocomplete="off">
+          <button class="round-button" id="course-submit" type="submit" aria-label="Tìm khóa học"></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="shell catalog" aria-label="Khóa học">
+      <div class="catalog-toolbar">
+        <div class="filters" id="course-filters" aria-label="Lọc khóa học theo mục tiêu"></div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+      </div>
+      <div class="course-grid" id="course-grid"></div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>
