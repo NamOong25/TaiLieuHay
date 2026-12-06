@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import lessonPoster from '../assets/toeic-lesson-poster.png';
 import { courses, lessons } from './catalog-data.js';
-import { authLink, CourseImage, Icon, lessonLink } from './shared.jsx';
+import { authLink, Icon, lessonLink } from './shared.jsx';
 
 const playbackNotices = {
   login: ['Đăng nhập để xem bài học', 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'],
@@ -36,13 +37,13 @@ function LessonPlayer({ lesson, lessonId, next }) {
   }
 
   if (status === 'ready') return <section className="player" aria-label="Video bài học">
-    <div className="screen"><video className="lesson-video" src={source} controls autoPlay playsInline
+    <div className="screen"><video className="lesson-video" src={source} poster={lessonPoster} controls autoPlay playsInline
       aria-label={lesson.title} onError={() => setStatus('error')} /></div>
   </section>;
 
   return <section className="player" aria-label="Video bài học">
-    <div className="screen">
-      <CourseImage name={lesson.image} eager />
+    <div className="screen lesson-preview">
+      <img className="lesson-poster" src={lessonPoster} alt="" width={515} height={261} fetchPriority="high" />
       {notice ? (
         <div className="access-card">
           <span className="round-button"><Icon name="lock" /></span>
