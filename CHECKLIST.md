@@ -32,7 +32,7 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 - [x] Đóng gói bản React và kiểm tra trên Chromium ở độ rộng 1440, 390 và 360 px.
 - [x] Kết nối giao diện React với API đăng ký, đăng nhập và đăng xuất của Spring Boot.
 
-Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho dữ liệu tài khoản. Giao diện quản trị dùng dữ liệu mẫu cho bảng quyền xem và lịch sử học.
+Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho tài khoản, vai trò và quyền xem.
 
 ## 2. Đăng ký và đăng nhập
 
@@ -47,14 +47,15 @@ Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho dữ liệu t
 - [x] Kiểm thử API bằng MockMvc với H2, chạy SQL tạo bảng trên MariaDB và kiểm tra luồng React trên Chromium với API mô phỏng.
 - [x] Kiểm tra Spring Boot kết nối JDBC tới MariaDB 12.2 trên máy và Flyway áp dụng migration V1 tạo bảng `accounts`.
 
-Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
-
 ## 3. Quản lý tài khoản và quyền xem video
 
-- [ ] Cho quản trị viên tìm tài khoản theo tên đăng nhập và đổi vai trò.
-- [ ] Cho quản trị viên thiết lập quyền xem mặc định theo vai trò và cấp hoặc thu hồi quyền riêng cho từng tài khoản.
-- [ ] Áp dụng quyền riêng trước quyền mặc định theo vai trò và hiển thị quyền xem thực tế trong danh sách tài khoản.
-- [ ] Kiểm tra quyền xem trên máy chủ dựa vào tài khoản đang đăng nhập trước khi cấp quyền phát video.
+- [x] Cho quản trị viên tìm tài khoản theo tên đăng nhập và đổi vai trò.
+- [x] Cho quản trị viên thiết lập quyền xem mặc định theo vai trò và cấp hoặc thu hồi quyền riêng cho từng tài khoản.
+- [x] Áp dụng quyền riêng trước quyền mặc định theo vai trò và hiển thị quyền xem thực tế trong danh sách tài khoản.
+- [x] Kiểm tra quyền xem trên máy chủ dựa vào tài khoản đang đăng nhập trước khi cấp quyền phát video.
+- [x] Đọc vai trò hiện tại từ cơ sở dữ liệu để F5 nhận quyền mới trong cùng phiên đăng nhập.
+
+Đã kiểm thử API với MockMvc và H2 cho cấp quyền, chặn, thứ tự ưu tiên và cập nhật quyền trong cùng phiên. Đã kiểm tra SQL migration V2 trên MariaDB 12.2 với dữ liệu V1 có sẵn. Gắn nguồn video và ghi lịch sử xem thuộc mục 4 và mục 5.
 
 ## 4. Video và trình phát
 
