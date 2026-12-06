@@ -1,0 +1,32 @@
+# Backend Spring Boot TaiLieuHay
+
+## Chạy trên máy
+
+Cần Java 21, Maven và MariaDB. Mở [create-database.sql](create-database.sql) trong HeidiSQL và chạy bằng kết nối có quyền tạo cơ sở dữ liệu. Cấp cho tài khoản kết nối của ứng dụng quyền đọc, ghi và chạy migration trên cơ sở dữ liệu `tailieuhay`. Khi khởi động, Flyway tạo bảng `accounts` trong cơ sở dữ liệu này.
+
+Chạy các lệnh sau trong thư mục `backend`. Thay `tailieuhay` ở biến `TAI_LIEU_HAY_DB_USER` bằng tên người dùng MariaDB mà bạn đã cấp quyền.
+
+```powershell
+$env:TAI_LIEU_HAY_DB_URL = 'jdbc:mariadb://127.0.0.1:3306/tailieuhay'
+$env:TAI_LIEU_HAY_DB_USER = 'tailieuhay'
+$env:TAI_LIEU_HAY_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Mật khẩu MariaDB' -AsSecureString)).Password
+mvn spring-boot:run
+```
+
+Bạn cũng có thể mở `pom.xml` trong IntelliJ và chạy `TaiLieuHayApplication` với ba biến môi trường trên. Backend mặc định dùng cổng `8080`. Sau đó chạy [giao diện React](../frontend/README.md) ở terminal khác.
+
+## Tài khoản quản trị viên
+
+Tạo tài khoản trên trang đăng ký. Trong HeidiSQL, chạy câu lệnh dưới đây trên cơ sở dữ liệu `tailieuhay` và thay tên bằng tài khoản bạn vừa tạo. Đăng xuất và đăng nhập lại để nhận vai trò quản trị viên.
+
+```sql
+UPDATE tailieuhay.accounts
+SET role = 'ADMIN'
+WHERE username = 'ten_tai_khoan';
+```
+
+Tài khoản đăng ký qua web mặc định có vai trò `MEMBER`. Spring Security giữ phiên ở máy chủ và dùng cookie `HttpOnly`. Phiên hết hạn sau 30 phút không hoạt động hoặc khi backend khởi động lại. Khi triển khai qua HTTPS, đặt `TAI_LIEU_HAY_SECURE_COOKIE=true` và chuyển tiếp `/api` qua cùng địa chỉ với frontend để trình duyệt gửi cookie phiên.
+
+## Kiểm thử
+
+Dùng `mvn test` để chạy kiểm thử tài khoản với H2. Để chạy cùng bài kiểm thử trên một cơ sở dữ liệu MariaDB dành riêng cho kiểm thử, đặt `TAI_LIEU_HAY_TEST_DB_URL`, `TAI_LIEU_HAY_TEST_DB_USER` và `TAI_LIEU_HAY_TEST_DB_PASSWORD` trước khi chạy.
