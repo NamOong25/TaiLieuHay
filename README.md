@@ -2,7 +2,12 @@
 
 Web học TOEIC bằng video với tài khoản riêng của TaiLieuHay.
 
-## Chạy trên máy
+## React và Spring Boot
+
+- [Chạy backend Spring Boot với MariaDB](backend/README.md)
+- [Chạy giao diện React](frontend/README.md)
+
+## Bản Node.js cũ
 
 Dùng Node.js 22.13 trở lên và chạy lệnh dưới đây trong thư mục dự án.
 

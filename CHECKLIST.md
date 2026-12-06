@@ -30,9 +30,9 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 - [x] Chuyển trang chủ, khóa học, bài học, đăng nhập, đăng ký và quản trị sang React.
 - [x] Dùng lại logo, ảnh và CSS, kiểm tra liên kết cũ và điều hướng giữa các trang.
 - [x] Đóng gói bản React và kiểm tra trên Chromium ở độ rộng 1440, 390 và 360 px.
-- [ ] Kết nối giao diện React với API Spring Boot sau khi backend sẵn sàng.
+- [x] Kết nối giao diện React với API đăng ký, đăng nhập và đăng xuất của Spring Boot.
 
-Kiến trúc tiếp theo dùng React, Spring Boot và MariaDB. Bản React hiện kiểm tra biểu mẫu tại trình duyệt và dùng dữ liệu mẫu cho trang quản trị.
+Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho dữ liệu tài khoản. Giao diện quản trị dùng dữ liệu mẫu cho bảng quyền xem và lịch sử học.
 
 ## 2. Đăng ký và đăng nhập
 
@@ -40,7 +40,14 @@ Kiến trúc tiếp theo dùng React, Spring Boot và MariaDB. Bản React hiệ
 - [x] Lưu mật khẩu dưới dạng băm, kiểm tra đăng nhập, duy trì phiên và hỗ trợ đăng xuất.
 - [x] Bảo vệ trang và các thao tác quản trị bằng vai trò quản trị viên.
 
-Các mục đã đánh dấu ở trên áp dụng cho bản Node.js hiện có. Đã kiểm tra đăng ký, đăng nhập, duy trì phiên, đăng xuất và quyền mở trang quản trị trên bản đó. Phần triển khai tương ứng trên Spring Boot và MariaDB sẽ làm sau giao diện React. Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
+### Spring Boot và MariaDB
+
+- [x] Thêm script tạo cơ sở dữ liệu `tailieuhay`, cấu hình MariaDB và migration tạo bảng `accounts`.
+- [x] Triển khai đăng ký, đăng nhập, phiên, đăng xuất và quyền quản trị bằng Spring Security.
+- [x] Kiểm thử API bằng MockMvc với H2, chạy SQL tạo bảng trên MariaDB và kiểm tra luồng React trên Chromium với API mô phỏng.
+- [ ] Kiểm tra Spring Boot kết nối JDBC tới MariaDB của môi trường chạy thực tế.
+
+Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
 
 ## 3. Quản lý tài khoản và quyền xem video
 
