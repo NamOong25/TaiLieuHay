@@ -1,5 +1,33 @@
+const test1Topics = ['Mô tả tranh', 'Hỏi đáp', 'Hội thoại', 'Bài nói ngắn', 'Hoàn thành câu', 'Hoàn thành đoạn văn', 'Đọc hiểu'];
+
+const ets2022Test1 = Object.fromEntries([
+  [1, null, '11:05'],
+  [2, null, '34:47'],
+  [3, 1, '01:03:28'],
+  [3, 2, '01:38:25'],
+  [4, 1, '01:12:43'],
+  [4, 2, '01:13:56'],
+  [5, null, '02:01:24'],
+  [6, null, '01:13:07'],
+  [7, 1, '01:16:25'],
+  [7, 2, '01:18:36'],
+  [7, 3, '01:18:09'],
+  [7, 4, '56:03'],
+  [7, 5, '01:11:21'],
+].map(([part, section, length]) => {
+  const id = `ets-2022-test-1-part-${part}${section ? `-phan-${section}` : ''}`;
+  return [id, {
+    title: `Part ${part}${section ? ` Phần ${section}` : ''}`,
+    topic: test1Topics[part - 1],
+    length,
+    image: 'ets',
+  }];
+}));
+
+const ets2022Test1Ids = Object.keys(ets2022Test1);
+
 export const lessons = {
-  'ets-2022-test-1-part-1': { title: 'Part 1', topic: 'Mô tả tranh', length: '11:05', image: 'ets', description: 'Bài luyện nghe Part 1 của đề ETS 2022 Test 1.' },
+  ...ets2022Test1,
   picture: { title: '40 động tác tả người hay gặp', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '09:30', image: 'study', teacher: 'Cô Thảo Vy' },
   objects: { title: 'Nghe tranh tả vật và không gian', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '10:45', image: 'study', teacher: 'Cô Thảo Vy' },
   yesno: { title: 'Câu hỏi Yes/No và câu hỏi đuôi', topic: 'Part 2 · Listening', group: 'listening', length: '12:10', image: 'listening', teacher: 'Cô Minh Anh' },
@@ -13,7 +41,7 @@ export const lessons = {
 };
 
 export const courses = [
-  { id: 'ets-2022-test-1', title: 'ETS 2022 – Test 1', count: 1, duration: '11 phút', description: 'Luyện đề ETS TOEIC 2022 theo từng Part.', lessons: ['ets-2022-test-1-part-1'] },
+  { id: 'ets-2022-test-1', title: 'ETS 2022 – Test 1', count: ets2022Test1Ids.length, duration: '15 giờ 09 phút', description: 'Luyện đề ETS TOEIC 2022 theo từng Part.', lessons: ets2022Test1Ids },
   { id: 'foundation', title: 'Nền tảng Nghe & Đọc TOEIC Cấp tốc', level: '450', count: 12, duration: '3 giờ 15 phút', description: 'Hệ thống lại ngữ pháp cốt lõi Part 5 và phản xạ nghe Part 1, Part 2 cho người mới bắt đầu.', lessons: ['picture', 'yesno', 'grammar'] },
   { id: 'listening', title: 'Làm chủ Listening Part 1–4', level: '550', count: 18, duration: '4 giờ 40 phút', description: 'Luyện nghe hội thoại và bài nói ngắn, nắm vững cách bắt từ khóa và né bẫy phát âm.', lessons: ['picture', 'objects', 'yesno', 'questions', 'keywords', 'notices'] },
   { id: 'grammar', title: 'Ngữ pháp & Từ vựng Part 5–6', level: '550', count: 16, duration: '3 giờ 50 phút', description: 'Tổng hợp các chủ điểm ngữ pháp thường gặp gồm từ loại, thì động từ và mệnh đề quan hệ.', lessons: ['grammar', 'vocabulary'] },
