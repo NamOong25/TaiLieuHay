@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -158,6 +159,14 @@ class AuthIntegrationTest {
         mvc.perform(get(videoPath).session(member).header("Range", "bytes=1-3"))
                 .andExpect(status().isPartialContent()).andExpect(header().string("Content-Range", "bytes 1-3/5"))
                 .andExpect(content().bytes(new byte[] {2, 3, 4}));
+        var test1Parts = List.of("2", "3-phan-1", "3-phan-2", "4-phan-1", "4-phan-2", "5", "6",
+                "7-phan-1", "7-phan-2", "7-phan-3", "7-phan-4", "7-phan-5");
+        for (String part : test1Parts) {
+            String lessonId = "ets-2022-test-1-part-" + part;
+            Files.write(videoDirectory.resolve(lessonId + ".mp4"), fixture);
+            mvc.perform(get("/api/lessons/" + lessonId + "/video").session(member).header("Range", "bytes=0-1"))
+                    .andExpect(status().isPartialContent()).andExpect(content().bytes(new byte[] {1, 2}));
+        }
         mvc.perform(get("/api/lessons/unknown/video").session(member)).andExpect(status().isNotFound());
         mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "deny"))).andExpect(status().isOk());
         mvc.perform(get(videoPath).session(member).header("Range", "bytes=1-3")).andExpect(status().isForbidden());

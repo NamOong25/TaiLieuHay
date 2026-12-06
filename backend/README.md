@@ -29,11 +29,11 @@ Tài khoản đăng ký qua web mặc định có vai trò `MEMBER`. Spring Secu
 
 Flyway chạy migration V2 để bổ sung quyền xem cho tài khoản cũ. Tài khoản chọn **Theo vai trò** dùng quyền mặc định của vai trò. Quản trị viên và học viên được xem mặc định, còn người dùng mới cần được cấp quyền. Các lựa chọn **Cho phép** và **Chặn** áp dụng riêng theo tài khoản và có ưu tiên cao hơn. Spring Boot kiểm tra quyền trên mỗi yêu cầu mở video.
 
-## Video thử từ máy
+## Video từ máy
 
-Bài **ETS 2022 – Test 1 · Part 1** đọc tệp `ets-2022-test-1-part-1.mp4` từ thư mục `.data/videos` ở gốc dự án. Nếu khởi động backend với thư mục làm việc khác `backend`, đặt `--tailieuhay.video-directory` trỏ đến thư mục chứa video. Thư mục `.data` được Git bỏ qua.
+Bộ **ETS 2022 – Test 1** đọc 13 tệp MP4 từ thư mục `.data/videos` ở gốc dự án. Tên mỗi tệp là mã bài học, ví dụ `ets-2022-test-1-part-1.mp4` và `ets-2022-test-1-part-7-phan-1.mp4`. Nếu khởi động backend với thư mục làm việc khác `backend`, đặt `--tailieuhay.video-directory` trỏ đến thư mục chứa video. Thư mục `.data` được Git bỏ qua.
 
-Frontend phát qua `/api/lessons/ets-2022-test-1-part-1/video` trên cùng địa chỉ web. Backend kiểm tra quyền của phiên đăng nhập khi trình duyệt mở video và khi yêu cầu thêm dữ liệu để tua.
+Frontend phát qua `/api/lessons/{lessonId}/video` trên cùng địa chỉ web. Backend kiểm tra quyền của phiên đăng nhập khi trình duyệt mở video và khi yêu cầu thêm dữ liệu để tua.
 
 ## Kiểm thử
 

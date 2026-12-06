@@ -61,6 +61,7 @@ Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho tài khoản,
 
 - [x] Thêm menu Khóa học với bốn nhóm: TOEIC 2022, TOEIC 2023, Chiến Thuật Làm Bài và Ôn Ngữ Pháp.
 - [x] Gắn video thử ETS 2022 · Test 1 · Part 1 từ tệp MP4 lưu trên máy. Kiểm thử xác thực, quyền xem và yêu cầu tua ở API.
+- [x] Đối chiếu và gắn đủ 13 video ETS 2022 · Test 1 từ thư mục trên máy. Kiểm tra thứ tự, liên kết bài trước và bài tiếp theo, quyền xem và tua qua API.
 - [ ] Đối chiếu danh sách video trên Drive với từng khóa học và bài học.
 - [ ] Kiểm tra phương án phát video có thể xác thực quyền truy cập và ghi nhận thời gian phát thực tế.
 - [ ] Gắn video vào đúng bài học và kiểm tra phát, chuyển bài trước và chuyển bài tiếp theo.
