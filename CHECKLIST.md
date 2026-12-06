@@ -65,6 +65,8 @@ Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho tài khoản,
 - [ ] Kiểm tra phương án phát video có thể xác thực quyền truy cập và ghi nhận thời gian phát thực tế.
 - [ ] Gắn video vào đúng bài học và kiểm tra phát, chuyển bài trước và chuyển bài tiếp theo.
 
+Khi gắn video, lấy số Part từ tên tệp và đặt tên hiển thị từ `Part 1` đến `Part 7`. Nếu tên tệp có số phần, thêm `Phần N` sau Part. Ví dụ, `PART 7 (PHẦN 1).ts` hiển thị là `Part 7 Phần 1`. Tên bộ đề, năm và Test nằm ở danh mục khóa học.
+
 ## 5. Lịch sử xem theo tài khoản
 
 - [ ] Ghi nhận thời gian phát của từng video theo tài khoản đang đăng nhập, cộng dồn qua các lần xem và lưu thời điểm xem gần nhất.

@@ -1,5 +1,5 @@
 export const lessons = {
-  'ets-2022-test-1-part-1': { title: 'Test 1 – Part 1', topic: 'ETS 2022 · Mô tả tranh', length: '11:05', image: 'ets', description: 'Bài luyện nghe Part 1 của đề ETS 2022 Test 1.' },
+  'ets-2022-test-1-part-1': { title: 'Part 1', topic: 'Mô tả tranh', length: '11:05', image: 'ets', description: 'Bài luyện nghe Part 1 của đề ETS 2022 Test 1.' },
   picture: { title: '40 động tác tả người hay gặp', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '09:30', image: 'study', teacher: 'Cô Thảo Vy' },
   objects: { title: 'Nghe tranh tả vật và không gian', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '10:45', image: 'study', teacher: 'Cô Thảo Vy' },
   yesno: { title: 'Câu hỏi Yes/No và câu hỏi đuôi', topic: 'Part 2 · Listening', group: 'listening', length: '12:10', image: 'listening', teacher: 'Cô Minh Anh' },
