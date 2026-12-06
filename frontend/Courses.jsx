@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { courses, featuredLessons, lessons } from './catalog-data.js';
+import { Link, useSearchParams } from 'react-router-dom';
+import { courseGroups, courses, featuredLessons, lessons } from './catalog-data.js';
 import { CourseImage, Filters, Icon, lessonLink, searchText } from './shared.jsx';
 
 const videoFilters = [['all', 'Tất cả'], ['listening', 'Listening Part 1–4'], ['reading', 'Reading Part 5–7'], ['ets', 'Giải đề ETS']];
@@ -69,10 +69,17 @@ function CourseCard({ course }) {
 }
 
 export function CoursesPage() {
+  const [params] = useSearchParams();
+  const group = courseGroups.find(({ id }) => id === params.get('group'));
+  return <CourseCatalog key={group?.id ?? 'all'} group={group} />;
+}
+
+function CourseCatalog({ group }) {
   const [level, setLevel] = useState('all');
   const [query, setQuery] = useState('');
   const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
-  const matches = courses.filter((course) => {
+  const catalogCourses = group ? courses.filter(({ id }) => group.courseIds.includes(id)) : courses;
+  const matches = catalogCourses.filter((course) => {
     const content = searchText(`${course.title} ${course.description} ${course.level}+`);
     return (level === 'all' || course.level === level) && terms.every((term) => content.includes(term));
   });
@@ -80,23 +87,29 @@ export function CoursesPage() {
   return <main>
     <section className="course-intro">
       <div className="shell course-intro-layout">
-        <div><p className="eyebrow">Lộ trình học</p><h1>Khóa học TOEIC</h1><p>Tìm khóa học theo nội dung hoặc mức điểm bạn muốn đạt.</p></div>
-        <form className="course-search" role="search" onSubmit={(event) => event.preventDefault()}>
+        <div>
+          {group ? <Link className="eyebrow course-group-back" to="/courses"><Icon name="back" /> Tất cả khóa học</Link> : <p className="eyebrow">Lộ trình học</p>}
+          <h1>{group?.title ?? 'Khóa học TOEIC'}</h1>
+          {catalogCourses.length > 0 && <p>Tìm khóa học theo nội dung hoặc mức điểm bạn muốn đạt.</p>}
+        </div>
+        {catalogCourses.length > 0 && <form className="course-search" role="search" onSubmit={(event) => event.preventDefault()}>
           <label className="sr-only" htmlFor="course-query">Tìm khóa học</label>
           <input id="course-query" type="search" placeholder="Tìm khóa học TOEIC" value={query} onChange={(event) => setQuery(event.target.value)} />
           <button type="submit" className="round-button" aria-label="Tìm khóa học"><Icon name="search" /></button>
-        </form>
+        </form>}
       </div>
     </section>
     <section className="shell catalog" aria-label="Danh mục khóa học">
-      <div className="catalog-toolbar">
-        <Filters label="Lọc khóa học theo mục tiêu" options={levelFilters} value={level} onChange={setLevel} />
-        <p className="result-count" aria-live="polite">{matches.length} khóa học</p>
-      </div>
-      <div className="course-grid">{matches.length
-        ? matches.map((course) => <CourseCard key={course.id} course={course} />)
-        : <p className="empty-state">Không tìm thấy khóa học phù hợp. Thử từ khóa hoặc mục tiêu khác.</p>}
-      </div>
+      {catalogCourses.length > 0 ? <>
+        <div className="catalog-toolbar">
+          <Filters label="Lọc khóa học theo mục tiêu" options={levelFilters} value={level} onChange={setLevel} />
+          <p className="result-count" aria-live="polite">{matches.length} khóa học</p>
+        </div>
+        <div className="course-grid">{matches.length
+          ? matches.map((course) => <CourseCard key={course.id} course={course} />)
+          : <p className="empty-state">Không tìm thấy khóa học phù hợp. Thử từ khóa hoặc mục tiêu khác.</p>}
+        </div>
+      </> : <p className="empty-state">Mục này chưa có bài học.</p>}
     </section>
   </main>;
 }
