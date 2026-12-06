@@ -8,6 +8,8 @@ const images = import.meta.glob('../assets/*.jpg', { eager: true, import: 'defau
 
 const paths = {
   play: <path fill="currentColor" stroke="none" d="M8 5.5v13l11-6.5z" />,
+  pause: <path d="M9 5v14m6-14v14" />,
+  book: <path d="M4 5h5a3 3 0 0 1 3 3 3 3 0 0 1 3-3h5v13h-5a3 3 0 0 0-3 2 3 3 0 0 0-3-2H4zm8 3v12" />,
   circlePlay: <><circle cx="12" cy="12" r="9" /><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" /></>,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6-6-6 6 6 6" />,
