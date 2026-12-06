@@ -20,6 +20,13 @@ export const courses = [
   { id: 'vocabulary', title: '600 Từ vựng TOEIC Cốt lõi', level: '450', count: 15, duration: '2 giờ 55 phút', description: 'Học từ vựng văn phòng, hợp đồng và tài chính qua ví dụ ngữ cảnh trong video.', lessons: ['vocabulary'] },
 ];
 
+export const courseGroups = [
+  { id: 'toeic-2022', title: 'TOEIC 2022', courseIds: [] },
+  { id: 'toeic-2023', title: 'TOEIC 2023', courseIds: [] },
+  { id: 'chien-thuat-lam-bai', title: 'Chiến Thuật Làm Bài', courseIds: ['foundation', 'listening', 'reading'] },
+  { id: 'on-ngu-phap', title: 'Ôn Ngữ Pháp', courseIds: ['grammar'] },
+];
+
 export const featuredLessons = [
   ['listening', 'questions'], ['grammar', 'grammar'], ['listening', 'keywords'],
   ['reading', 'reading'], ['ets', 'ets'], ['listening', 'picture'],

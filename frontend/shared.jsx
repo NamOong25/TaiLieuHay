@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import logo from '../assets/logo.png';
 import { useAuth } from './auth.jsx';
+import { courseGroups } from './catalog-data.js';
 
 const images = import.meta.glob('../assets/*.jpg', { eager: true, import: 'default', query: '?url' });
 
@@ -11,6 +12,7 @@ const paths = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6-6-6 6 6 6" />,
   chevron: <path d="m9 6 6 6-6 6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   search: <><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   award: <><circle cx="12" cy="9" r="5" /><path d="m8 13-1 8 5-2 5 2-1-8m-6-4 1 1 3-3" /></>,
@@ -40,10 +42,49 @@ function Brand({ footer = false }) {
   </Link>;
 }
 
+function CourseMenu() {
+  const { pathname, search } = useLocation();
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  const toggle = useRef(null);
+  const listId = useId();
+  const browsingCourses = pathname === '/courses';
+  const selectedGroup = browsingCourses ? new URLSearchParams(search).get('group') : null;
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOnOutsidePress(event) {
+      if (!menu.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress);
+  }, [open]);
+
+  return <div className="course-menu" ref={menu}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+    onKeyDown={(event) => {
+      if (open && event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }}>
+    <button type="button" ref={toggle} className="course-menu-toggle" aria-controls={listId}
+      aria-expanded={open} data-current={browsingCourses || undefined} onClick={() => setOpen((expanded) => !expanded)}>
+      Khóa học <Icon name="chevronDown" />
+    </button>
+    <ul id={listId} className="course-menu-list" hidden={!open}>
+      {courseGroups.map(({ id, title }) => <li key={id}>
+        <Link to={`/courses?group=${id}`} aria-current={selectedGroup === id ? 'page' : undefined}
+          onClick={() => { toggle.current?.focus(); setOpen(false); }}>{title}</Link>
+      </li>)}
+    </ul>
+  </div>;
+}
+
 function Navigation({ footer = false }) {
   return <nav className="site-nav" aria-label={footer ? 'Điều hướng cuối trang' : 'Điều hướng chính'}>
     <NavLink to="/" end>Trang chủ</NavLink>
-    <NavLink to="/courses">Khóa học</NavLink>
+    {footer ? <NavLink to="/courses">Khóa học</NavLink> : <CourseMenu />}
     <NavLink to="/lesson">Xem bài học</NavLink>
   </nav>;
 }
