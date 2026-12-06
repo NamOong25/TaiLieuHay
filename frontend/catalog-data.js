@@ -57,7 +57,3 @@ export const courseGroups = [
   { id: 'on-ngu-phap', title: 'Ôn Ngữ Pháp', courseIds: ['grammar'] },
 ];
 
-export const featuredLessons = [
-  ['listening', 'questions'], ['grammar', 'grammar'], ['listening', 'keywords'],
-  ['reading', 'reading'], ['ets', 'ets'], ['listening', 'picture'],
-];
