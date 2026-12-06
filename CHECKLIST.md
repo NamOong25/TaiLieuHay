@@ -59,6 +59,7 @@ Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho tài khoản,
 
 ## 4. Video và trình phát
 
+- [x] Thêm menu Khóa học với bốn nhóm: TOEIC 2022, TOEIC 2023, Chiến Thuật Làm Bài và Ôn Ngữ Pháp.
 - [ ] Đối chiếu danh sách video trên Drive với từng khóa học và bài học.
 - [ ] Kiểm tra phương án phát video có thể xác thực quyền truy cập và ghi nhận thời gian phát thực tế.
 - [ ] Gắn video vào đúng bài học và kiểm tra phát, chuyển bài trước và chuyển bài tiếp theo.
