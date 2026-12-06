@@ -45,7 +45,7 @@ Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho dữ liệu t
 - [x] Thêm script tạo cơ sở dữ liệu `tailieuhay`, cấu hình MariaDB và migration tạo bảng `accounts`.
 - [x] Triển khai đăng ký, đăng nhập, phiên, đăng xuất và quyền quản trị bằng Spring Security.
 - [x] Kiểm thử API bằng MockMvc với H2, chạy SQL tạo bảng trên MariaDB và kiểm tra luồng React trên Chromium với API mô phỏng.
-- [ ] Kiểm tra Spring Boot kết nối JDBC tới MariaDB của môi trường chạy thực tế.
+- [x] Kiểm tra Spring Boot kết nối JDBC tới MariaDB 12.2 trên máy và Flyway áp dụng migration V1 tạo bảng `accounts`.
 
 Quản lý quyền xem và lịch sử học đang dùng dữ liệu mẫu, theo tiến độ ở mục 3 và mục 5.
 
