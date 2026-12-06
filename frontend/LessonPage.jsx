@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { courses, lessons } from './catalog-data.js';
 import { authLink, CourseImage, Icon, lessonLink } from './shared.jsx';
-import { accountRequest } from './auth.jsx';
 
 const playbackNotices = {
   login: ['Đăng nhập để xem bài học', 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'],
   denied: ['Bạn chưa được cấp quyền xem', 'Liên hệ quản trị viên để được cấp quyền xem video.'],
-  allowed: ['Video chưa được gắn', 'Bạn có thể tiếp tục duyệt danh sách khóa học.'],
+  missing: ['Video chưa được gắn', 'Bạn có thể tiếp tục duyệt danh sách khóa học.'],
 };
 
-function LessonPlayer({ lesson, next }) {
+function LessonPlayer({ lesson, lessonId, next }) {
   const [status, setStatus] = useState(null);
   const action = useRef(null);
   const request = useRef(null);
   const notice = playbackNotices[status];
+  const source = `/api/lessons/${encodeURIComponent(lessonId)}/video`;
 
   useEffect(() => {
     if (notice || status === 'error') action.current?.focus();
@@ -26,14 +26,19 @@ function LessonPlayer({ lesson, next }) {
     request.current = controller;
     setStatus('checking');
     try {
-      const access = await accountRequest('lessons/access', { signal: controller.signal });
-      if (!controller.signal.aborted) setStatus(access.canWatch === true ? 'allowed' : 'denied');
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setStatus(({ 401: 'login', 403: 'denied' })[error.status] ?? 'error');
-      }
+      const response = await fetch(source, { method: 'HEAD', signal: controller.signal });
+      if (controller.signal.aborted) return;
+      const videoReady = response.ok && response.headers.get('Content-Type')?.startsWith('video/');
+      setStatus(videoReady ? 'ready' : ({ 401: 'login', 403: 'denied', 404: 'missing' })[response.status] ?? 'error');
+    } catch {
+      if (!controller.signal.aborted) setStatus('error');
     }
   }
+
+  if (status === 'ready') return <section className="player" aria-label="Video bài học">
+    <div className="screen"><video className="lesson-video" src={source} controls autoPlay playsInline
+      aria-label={lesson.title} onError={() => setStatus('error')} /></div>
+  </section>;
 
   return <section className="player" aria-label="Video bài học">
     <div className="screen">
@@ -45,14 +50,14 @@ function LessonPlayer({ lesson, next }) {
           <Link ref={action} className="button button-primary" to={status === 'login' ? authLink('login', next) : '/courses'}>{status === 'login' ? 'Đăng nhập' : 'Về danh sách khóa học'}</Link>
         </div>
       ) : status === 'error' ? <div className="access-card">
-        <p role="alert">Chưa kiểm tra được quyền xem video.</p>
+        <p role="alert">Chưa mở được video. Vui lòng thử lại.</p>
         <button ref={action} type="button" className="button button-primary" onClick={checkPlayback}>Thử lại</button>
       </div> : <button type="button" className="round-button screen-play" aria-label={status === 'checking' ? 'Đang kiểm tra quyền xem' : 'Mở bài học'}
         disabled={status === 'checking'} onClick={checkPlayback}><Icon name="play" /></button>}
     </div>
     <div className="player-controls" aria-label="Trình phát bản xem trước">
       <div className="player-track" aria-hidden="true" />
-      <div className="controls-row"><span className="control-icon"><Icon name="play" /></span><span className="control-icon"><Icon name="volume" /></span><span className="duration">00:00 / {lesson.length}</span><span className="speed">1.0×</span><span className="control-icon"><Icon name="fullscreen" /></span></div>
+      <div className="controls-row"><span className="control-icon"><Icon name="play" /></span><span className="control-icon"><Icon name="volume" /></span><span className="duration">{lesson.length ? `00:00 / ${lesson.length}` : '00:00'}</span><span className="speed">1.0×</span><span className="control-icon"><Icon name="fullscreen" /></span></div>
     </div>
   </section>;
 }
@@ -80,19 +85,19 @@ export default function LessonPage() {
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link to="/courses">Khóa học</Link><Icon name="chevron" /><span>{course.title}</span></nav>
     <div className="lesson-layout">
       <div className="player-column">
-        <LessonPlayer key={path(current)} lesson={lesson} next={path(current)} />
+        <LessonPlayer key={path(current)} lesson={lesson} lessonId={current} next={path(current)} />
         <article className="lesson-details">
-          <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span><span className="duration">{lesson.length}</span></div>
+          <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span>{lesson.length && <span className="duration">{lesson.length}</span>}</div>
           <h1>{lesson.title}</h1><p>{lesson.description ?? lesson.teacher}</p>
           <nav className="lesson-navigation" aria-label="Chuyển bài học"><LessonStep to={path(course.lessons[index - 1])} /><LessonStep to={path(course.lessons[index + 1])} forward /></nav>
         </article>
       </div>
       <aside className="playlist" aria-labelledby="playlist-title">
-        <div className="playlist-heading"><h2 id="playlist-title">Danh sách bài học</h2><span className="duration">{course.lessons.length} bài mẫu</span></div>
+        <div className="playlist-heading"><h2 id="playlist-title">Danh sách bài học</h2><span className="duration">{course.lessons.length} bài học</span></div>
         <ol className="playlist-items">{course.lessons.map((id, position) => <li key={id}>
           <Link className="playlist-item" to={path(id)} aria-current={id === current ? 'true' : undefined}>
             <Icon name={id === current ? 'play' : 'circlePlay'} />
-            <span>{orderNumber(position)}. {lessons[id].title}<span className="duration">{lessons[id].length}{id === current && ' · Bài hiện tại'}</span></span>
+            <span>{orderNumber(position)}. {lessons[id].title}<span className="duration">{[lessons[id].length, id === current && 'Bài hiện tại'].filter(Boolean).join(' · ')}</span></span>
           </Link>
         </li>)}</ol>
       </aside>
