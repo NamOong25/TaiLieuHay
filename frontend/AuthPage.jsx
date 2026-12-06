@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { authLink, CourseImage, Icon } from './shared.jsx';
+import { safeReturn, useAuth } from './auth.jsx';
 
 function PasswordField({ field, label, placeholder, registration, hint, confirmation = false }) {
   const [visible, setVisible] = useState(false);
@@ -18,8 +19,14 @@ function PasswordField({ field, label, placeholder, registration, hint, confirma
 
 export default function AuthPage({ registration = false }) {
   const [query] = useSearchParams();
+  const navigate = useNavigate();
+  const { user, loading, login, register } = useAuth();
   const [feedback, setFeedback] = useState('');
+  const [pending, setPending] = useState(false);
   const title = registration ? 'Đăng ký' : 'Đăng nhập';
+  const next = safeReturn(query.get('next'));
+  const created = !registration && query.get('created') === '1';
+  const destination = (account) => next ?? (account.role === 'admin' ? '/admin' : '/courses');
 
   function handleInput(event) {
     if (registration) {
@@ -30,10 +37,28 @@ export default function AuthPage({ registration = false }) {
     if (feedback) setFeedback('');
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setFeedback('Biểu mẫu hợp lệ. Chức năng tài khoản sẽ được kết nối ở bước backend.');
+    if (pending || loading) return;
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setPending(true);
+    setFeedback('');
+    try {
+      if (registration) {
+        await register(data);
+        navigate(authLink('login', next, true), { replace: true });
+      } else {
+        const account = await login(data);
+        navigate(destination(account), { replace: true });
+      }
+    } catch (error) {
+      setFeedback(error.message);
+    } finally {
+      setPending(false);
+    }
   }
+
+  if (user) return <Navigate to={destination(user)} replace />;
 
   return <main className="shell auth-page">
     <section className="auth-card" aria-labelledby="auth-title">
@@ -47,12 +72,12 @@ export default function AuthPage({ registration = false }) {
           {registration && <p id="username-help" className="auth-hint">3–40 ký tự gồm chữ không dấu, số, dấu chấm, gạch nối hoặc gạch dưới.</p>}
           <PasswordField field="password" label="Mật khẩu" placeholder="Nhập mật khẩu" registration={registration} hint={registration ? 'Dùng từ 12 đến 128 ký tự.' : undefined} />
           {registration && <PasswordField field="confirmation" label="Xác nhận mật khẩu" placeholder="Nhập lại mật khẩu" registration confirmation />}
-          <button className="button button-primary auth-submit" type="submit">{registration ? 'Tạo tài khoản' : title}</button>
-          <p className="form-feedback" role="status">{feedback}</p>
+          <button className="button button-primary auth-submit" type="submit" disabled={pending || loading}>{registration ? 'Tạo tài khoản' : title}</button>
+          <p className="form-feedback" role="status">{feedback || (created && !pending ? 'Tài khoản đã được tạo. Bạn có thể đăng nhập.' : '')}</p>
         </form>
         <p className="auth-switch">
           {registration ? 'Đã có tài khoản? ' : 'Chưa có tài khoản? '}
-          <Link to={authLink(registration ? 'login' : 'register', query.get('next'))}>{registration ? 'Đăng nhập' : 'Đăng ký'}</Link>
+          <Link to={authLink(registration ? 'login' : 'register', next)}>{registration ? 'Đăng nhập' : 'Đăng ký'}</Link>
         </p>
       </div>
     </section>

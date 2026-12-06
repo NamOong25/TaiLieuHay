@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { courses, lessons } from './catalog-data.js';
 import { authLink, CourseImage, Icon, lessonLink } from './shared.jsx';
+import { useAuth } from './auth.jsx';
 
 function LessonPlayer({ lesson, denied, next }) {
+  const { user } = useAuth();
   const [opened, setOpened] = useState(false);
   const action = useRef(null);
   const showAccess = denied || opened;
@@ -18,9 +20,9 @@ function LessonPlayer({ lesson, denied, next }) {
       {showAccess ? (
         <div className="access-card">
           <span className="round-button"><Icon name="lock" /></span>
-          <h2>{denied ? 'Bạn chưa được cấp quyền xem' : 'Đăng nhập để xem bài học'}</h2>
-          <p>{denied ? 'Liên hệ quản trị viên để được cấp quyền xem video.' : 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'}</p>
-          <Link ref={action} className="button button-primary" to={denied ? '/courses' : authLink('login', next)}>{denied ? 'Về danh sách khóa học' : 'Đăng nhập'}</Link>
+          <h2>{denied ? 'Bạn chưa được cấp quyền xem' : user ? 'Video chưa được gắn' : 'Đăng nhập để xem bài học'}</h2>
+          <p>{denied ? 'Liên hệ quản trị viên để được cấp quyền xem video.' : user ? 'Bạn có thể tiếp tục duyệt danh sách khóa học.' : 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'}</p>
+          <Link ref={action} className="button button-primary" to={denied || user ? '/courses' : authLink('login', next)}>{denied || user ? 'Về danh sách khóa học' : 'Đăng nhập'}</Link>
         </div>
       ) : <button type="button" className="round-button screen-play" aria-label="Mở bài học" onClick={() => setOpened(true)}><Icon name="play" /></button>}
     </div>

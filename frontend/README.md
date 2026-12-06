@@ -1,6 +1,6 @@
 # Giao diện React TaiLieuHay
 
-Chạy các lệnh sau từ thư mục gốc của dự án. Vite sẽ in địa chỉ mở giao diện.
+Khởi động [backend Spring Boot](../backend/README.md) trước để dùng đăng ký, đăng nhập và đăng xuất. Chạy các lệnh sau từ thư mục gốc của dự án. Vite sẽ in địa chỉ mở giao diện.
 
 ```powershell
 Set-Location frontend
@@ -10,4 +10,4 @@ npm run dev
 
 Dùng `npm run build` để đóng gói. Logo, ảnh và CSS được dùng chung với giao diện hiện có ở thư mục gốc.
 
-Trang đăng nhập và đăng ký kiểm tra biểu mẫu trên trình duyệt. Trang quản trị `/admin` dùng dữ liệu mẫu để thử tìm kiếm, cấp quyền và xem lịch sử. Thao tác trên giao diện React chưa kết nối với Spring Boot hoặc MariaDB. Backend Node.js hiện có có thể tiếp tục chạy riêng từ thư mục gốc.
+Vite chuyển các yêu cầu `/api` sang Spring Boot tại `http://127.0.0.1:8080`. Nếu backend dùng cổng khác, đặt `TAI_LIEU_HAY_API_TARGET` trước khi chạy Vite. Trang `/admin` yêu cầu tài khoản quản trị viên. Bảng cấp quyền xem video và lịch sử học hiện dùng dữ liệu mẫu.

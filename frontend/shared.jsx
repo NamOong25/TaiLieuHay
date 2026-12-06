@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import logo from '../assets/logo.png';
+import { useAuth } from './auth.jsx';
 
 const images = import.meta.glob('../assets/*.jpg', { eager: true, import: 'default', query: '?url' });
 
@@ -47,15 +49,39 @@ function Navigation({ footer = false }) {
 }
 
 export function SiteHeader({ mode = 'public' }) {
+  const { user, loading, logout } = useAuth();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+
+  async function signOut() {
+    setPending(true);
+    setError('');
+    try {
+      await logout();
+      location.replace('/');
+    } catch (failure) {
+      setError(failure.message);
+      setPending(false);
+    }
+  }
+
+  const account = user ? <div className="account-controls">
+    {user.role === 'admin' && mode !== 'admin' && <Link to="/admin">Quản trị</Link>}
+    <span className="account-name" title={user.username}>{user.username}</span>
+    <button className="button button-outline" type="button" disabled={pending} onClick={signOut}>Đăng xuất</button>
+  </div> : !loading && <Link className="button button-primary" to="/login">Đăng nhập</Link>;
+
   return <header className="site-header">
     {mode === 'public' ? (
-      <div className="shell header-layout"><Brand /><Navigation /><Link className="button button-primary" to="/login">Đăng nhập</Link></div>
+      <div className="shell header-layout"><Brand /><Navigation />{account}</div>
     ) : (
       <div className="shell simple-header">
         <Brand />
         <Link className="return-home" to="/"><Icon name="back" /> {mode === 'admin' ? 'Về trang web' : 'Về trang chủ'}</Link>
+        {mode === 'admin' && user && account}
       </div>
     )}
+    {error && <p className="shell form-feedback logout-feedback" role="alert">{error}</p>}
   </header>;
 }
 
@@ -78,8 +104,11 @@ export function lessonLink(course, lesson, denied = false) {
   return `/lesson?${params}`;
 }
 
-export function authLink(target, next) {
-  return next ? `/${target}?${new URLSearchParams({ next })}` : `/${target}`;
+export function authLink(target, next, created = false) {
+  const params = new URLSearchParams();
+  if (next) params.set('next', next);
+  if (created) params.set('created', '1');
+  return `/${target}${params.size ? `?${params}` : ''}`;
 }
 
 export function searchText(value) {
