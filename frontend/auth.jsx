@@ -20,14 +20,14 @@ export async function accountRequest(path, options) {
   return data;
 }
 
-async function postAccount(action, data, form = false) {
+export async function accountMutation(path, data, { method = 'POST', form = false } = {}) {
   const csrf = await accountRequest('auth/csrf');
   const headers = { [csrf.headerName]: csrf.token };
   if (form) {
-    return accountRequest(`auth/${action}`, { method: 'POST', headers, body: new URLSearchParams(data) });
+    return accountRequest(path, { method, headers, body: new URLSearchParams(data) });
   }
-  return accountRequest(`auth/${action}`, {
-    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+  return accountRequest(path, {
+    method, headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   });
 }
 
@@ -46,14 +46,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(values) {
-    const session = await postAccount('login', values, true);
+    const session = await accountMutation('auth/login', values, { form: true });
     if (!session.user) throw new Error('Phiên đăng nhập không còn hiệu lực. Vui lòng thử lại.');
     setUser(session.user);
     setError('');
     return session.user;
   }
 
-  const value = { user, loading, error, login, register: (form) => postAccount('register', form), logout: () => postAccount('logout', {}) };
+  async function refreshSession() {
+    const session = await accountRequest('auth/session');
+    setUser(session.user);
+  }
+
+  const value = { user, loading, error, login, refreshSession, register: (form) => accountMutation('auth/register', form), logout: () => accountMutation('auth/logout', {}) };
   return <AuthContext.Provider value={value}>
     {children}
   </AuthContext.Provider>;

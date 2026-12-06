@@ -2,29 +2,53 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { courses, lessons } from './catalog-data.js';
 import { authLink, CourseImage, Icon, lessonLink } from './shared.jsx';
-import { useAuth } from './auth.jsx';
+import { accountRequest } from './auth.jsx';
 
-function LessonPlayer({ lesson, denied, next }) {
-  const { user } = useAuth();
-  const [opened, setOpened] = useState(false);
+const playbackNotices = {
+  login: ['Đăng nhập để xem bài học', 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'],
+  denied: ['Bạn chưa được cấp quyền xem', 'Liên hệ quản trị viên để được cấp quyền xem video.'],
+  allowed: ['Video chưa được gắn', 'Bạn có thể tiếp tục duyệt danh sách khóa học.'],
+};
+
+function LessonPlayer({ lesson, next }) {
+  const [status, setStatus] = useState(null);
   const action = useRef(null);
-  const showAccess = denied || opened;
+  const request = useRef(null);
+  const notice = playbackNotices[status];
 
   useEffect(() => {
-    if (opened) action.current?.focus();
-  }, [opened]);
+    if (notice || status === 'error') action.current?.focus();
+  }, [notice, status]);
+  useEffect(() => () => request.current?.abort(), []);
+
+  async function checkPlayback() {
+    const controller = new AbortController();
+    request.current = controller;
+    setStatus('checking');
+    try {
+      const access = await accountRequest('lessons/access', { signal: controller.signal });
+      if (!controller.signal.aborted) setStatus(access.canWatch === true ? 'allowed' : 'denied');
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setStatus(({ 401: 'login', 403: 'denied' })[error.status] ?? 'error');
+      }
+    }
+  }
 
   return <section className="player" aria-label="Video bài học">
     <div className="screen">
       <CourseImage name={lesson.image} eager />
-      {showAccess ? (
+      {notice ? (
         <div className="access-card">
           <span className="round-button"><Icon name="lock" /></span>
-          <h2>{denied ? 'Bạn chưa được cấp quyền xem' : user ? 'Video chưa được gắn' : 'Đăng nhập để xem bài học'}</h2>
-          <p>{denied ? 'Liên hệ quản trị viên để được cấp quyền xem video.' : user ? 'Bạn có thể tiếp tục duyệt danh sách khóa học.' : 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'}</p>
-          <Link ref={action} className="button button-primary" to={denied || user ? '/courses' : authLink('login', next)}>{denied || user ? 'Về danh sách khóa học' : 'Đăng nhập'}</Link>
+          <h2>{notice[0]}</h2><p>{notice[1]}</p>
+          <Link ref={action} className="button button-primary" to={status === 'login' ? authLink('login', next) : '/courses'}>{status === 'login' ? 'Đăng nhập' : 'Về danh sách khóa học'}</Link>
         </div>
-      ) : <button type="button" className="round-button screen-play" aria-label="Mở bài học" onClick={() => setOpened(true)}><Icon name="play" /></button>}
+      ) : status === 'error' ? <div className="access-card">
+        <p role="alert">Chưa kiểm tra được quyền xem video.</p>
+        <button ref={action} type="button" className="button button-primary" onClick={checkPlayback}>Thử lại</button>
+      </div> : <button type="button" className="round-button screen-play" aria-label={status === 'checking' ? 'Đang kiểm tra quyền xem' : 'Mở bài học'}
+        disabled={status === 'checking'} onClick={checkPlayback}><Icon name="play" /></button>}
     </div>
     <div className="player-controls" aria-label="Trình phát bản xem trước">
       <div className="player-track" aria-hidden="true" />
@@ -48,8 +72,7 @@ export default function LessonPage() {
   const current = course.lessons.includes(requested) ? requested : course.lessons[0];
   const lesson = lessons[current];
   const index = course.lessons.indexOf(current);
-  const denied = query.get('access') === 'denied';
-  const path = (id) => id ? lessonLink(course.id, id, denied) : undefined;
+  const path = (id) => id ? lessonLink(course.id, id) : undefined;
 
   useEffect(() => { document.title = `${lesson.title} | TaiLieuHay`; }, [lesson]);
 
@@ -57,7 +80,7 @@ export default function LessonPage() {
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link to="/courses">Khóa học</Link><Icon name="chevron" /><span>{course.title}</span></nav>
     <div className="lesson-layout">
       <div className="player-column">
-        <LessonPlayer key={path(current)} lesson={lesson} denied={denied} next={path(current)} />
+        <LessonPlayer key={path(current)} lesson={lesson} next={path(current)} />
         <article className="lesson-details">
           <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span><span className="duration">{lesson.length}</span></div>
           <h1>{lesson.title}</h1><p>{lesson.description ?? lesson.teacher}</p>
