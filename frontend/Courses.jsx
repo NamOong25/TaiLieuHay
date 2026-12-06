@@ -59,10 +59,10 @@ export function HomePage() {
 
 function CourseCard({ course }) {
   return <article className="course-card">
-    <div className="course-meta"><span className="badge">Mục tiêu {course.level}+</span></div>
+    {course.level && <div className="course-meta"><span className="badge">Mục tiêu {course.level}+</span></div>}
     <h2>{course.title}</h2><p>{course.description}</p>
     <div className="course-action">
-      <div className="course-numbers"><span><Icon name="layers" /> {course.count} bài học</span><span><Icon name="clock" /> {course.duration}</span></div>
+      <div className="course-numbers"><span><Icon name="layers" /> {course.count} bài học</span>{course.duration && <span><Icon name="clock" /> {course.duration}</span>}</div>
       <Link className="button button-primary" to={lessonLink(course.id, course.lessons[0])}>Vào học</Link>
     </div>
   </article>;
@@ -80,7 +80,7 @@ function CourseCatalog({ group }) {
   const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
   const catalogCourses = group ? courses.filter(({ id }) => group.courseIds.includes(id)) : courses;
   const matches = catalogCourses.filter((course) => {
-    const content = searchText(`${course.title} ${course.description} ${course.level}+`);
+    const content = searchText(`${course.title} ${course.description} ${course.level ? `${course.level}+` : ''}`);
     return (level === 'all' || course.level === level) && terms.every((term) => content.includes(term));
   });
 

@@ -1,4 +1,5 @@
 export const lessons = {
+  'ets-2022-test-1-part-1': { title: 'Test 1 – Part 1', topic: 'ETS 2022 · Mô tả tranh', length: '11:05', image: 'ets', description: 'Bài luyện nghe Part 1 của đề ETS 2022 Test 1.' },
   picture: { title: '40 động tác tả người hay gặp', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '09:30', image: 'study', teacher: 'Cô Thảo Vy' },
   objects: { title: 'Nghe tranh tả vật và không gian', topic: 'Part 1 · Mô tả tranh', group: 'listening', length: '10:45', image: 'study', teacher: 'Cô Thảo Vy' },
   yesno: { title: 'Câu hỏi Yes/No và câu hỏi đuôi', topic: 'Part 2 · Listening', group: 'listening', length: '12:10', image: 'listening', teacher: 'Cô Minh Anh' },
@@ -12,6 +13,7 @@ export const lessons = {
 };
 
 export const courses = [
+  { id: 'ets-2022-test-1', title: 'ETS 2022 – Test 1', count: 1, duration: '11 phút', description: 'Luyện đề ETS TOEIC 2022 theo từng Part.', lessons: ['ets-2022-test-1-part-1'] },
   { id: 'foundation', title: 'Nền tảng Nghe & Đọc TOEIC Cấp tốc', level: '450', count: 12, duration: '3 giờ 15 phút', description: 'Hệ thống lại ngữ pháp cốt lõi Part 5 và phản xạ nghe Part 1, Part 2 cho người mới bắt đầu.', lessons: ['picture', 'yesno', 'grammar'] },
   { id: 'listening', title: 'Làm chủ Listening Part 1–4', level: '550', count: 18, duration: '4 giờ 40 phút', description: 'Luyện nghe hội thoại và bài nói ngắn, nắm vững cách bắt từ khóa và né bẫy phát âm.', lessons: ['picture', 'objects', 'yesno', 'questions', 'keywords', 'notices'] },
   { id: 'grammar', title: 'Ngữ pháp & Từ vựng Part 5–6', level: '550', count: 16, duration: '3 giờ 50 phút', description: 'Tổng hợp các chủ điểm ngữ pháp thường gặp gồm từ loại, thì động từ và mệnh đề quan hệ.', lessons: ['grammar', 'vocabulary'] },
@@ -21,7 +23,7 @@ export const courses = [
 ];
 
 export const courseGroups = [
-  { id: 'toeic-2022', title: 'TOEIC 2022', courseIds: [] },
+  { id: 'toeic-2022', title: 'TOEIC 2022', courseIds: ['ets-2022-test-1'] },
   { id: 'toeic-2023', title: 'TOEIC 2023', courseIds: [] },
   { id: 'chien-thuat-lam-bai', title: 'Chiến Thuật Làm Bài', courseIds: ['foundation', 'listening', 'reading'] },
   { id: 'on-ngu-phap', title: 'Ôn Ngữ Pháp', courseIds: ['grammar'] },

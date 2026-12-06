@@ -42,7 +42,7 @@ class SecurityConfig {
                             var profile = accounts.profile(authentication.get());
                             return new AuthorizationDecision(profile != null && profile.role().equals("admin"));
                         })
-                        .requestMatchers(HttpMethod.GET, "/api/lessons/access").access((authentication, context) -> {
+                        .requestMatchers("/api/lessons/access", "/api/lessons/*/video").access((authentication, context) -> {
                             var user = authentication.get();
                             return new AuthorizationDecision(user != null && user.isAuthenticated()
                                     && !(user instanceof AnonymousAuthenticationToken) && permissions.canWatch(user));
