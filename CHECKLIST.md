@@ -31,6 +31,7 @@ Thứ tự thực hiện: hoàn thành và kiểm tra giao diện trước, sau 
 - [x] Dùng lại logo, ảnh và CSS, kiểm tra liên kết cũ và điều hướng giữa các trang.
 - [x] Đóng gói bản React và kiểm tra trên Chromium ở độ rộng 1440, 390 và 360 px.
 - [x] Kết nối giao diện React với API đăng ký, đăng nhập và đăng xuất của Spring Boot.
+- [x] Làm lại trang chủ TaiLieuHay với chuyển cảnh theo chủ đề và lối vào các danh mục học.
 
 Kiến trúc hiện dùng React và Spring Boot, với MariaDB cho tài khoản, vai trò và quyền xem.
 
