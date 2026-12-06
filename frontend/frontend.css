@@ -54,3 +54,5 @@
 .course-group-back:hover { text-decoration: underline; }
 
 .lesson-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.screen .lesson-poster { object-fit: contain; background: #fff; }
+.lesson-preview:not(:has(.access-card))::after { background: transparent; }
