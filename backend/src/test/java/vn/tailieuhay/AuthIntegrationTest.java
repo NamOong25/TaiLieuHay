@@ -2,16 +2,22 @@ package vn.tailieuhay;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +36,7 @@ class AuthIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired ObjectMapper json;
+    @TempDir static Path videoDirectory;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -38,6 +45,7 @@ class AuthIntegrationTest {
         registry.add("spring.datasource.url", () -> mariaDb ? testUrl : "jdbc:h2:mem:account-tests;MODE=MariaDB;DB_CLOSE_DELAY=-1");
         registry.add("spring.datasource.username", () -> mariaDb ? System.getenv("TAI_LIEU_HAY_TEST_DB_USER") : "sa");
         registry.add("spring.datasource.password", () -> mariaDb ? System.getenv("TAI_LIEU_HAY_TEST_DB_PASSWORD") : "");
+        registry.add("tailieuhay.video-directory", () -> videoDirectory.toString());
     }
 
     @Test
@@ -127,10 +135,32 @@ class AuthIntegrationTest {
             mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isOk());
             mvc.perform(update(admin, rolePath, Map.of("canWatch", false))).andExpect(status().isOk());
             mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isForbidden());
+            checkMediaAccess(admin, member, accountPath);
         } finally {
             jdbc.update("UPDATE role_video_permissions SET can_watch = ? WHERE role = 'STUDENT'", originalStudentAccess);
             jdbc.update("DELETE FROM accounts WHERE username IN (?, ?)", adminName, memberName);
         }
+    }
+
+    private void checkMediaAccess(MockHttpSession admin, MockHttpSession member, String accountPath) throws Exception {
+        String videoPath = "/api/lessons/ets-2022-test-1-part-1/video";
+        byte[] fixture = {1, 2, 3, 4, 5};
+        Files.write(videoDirectory.resolve("ets-2022-test-1-part-1.mp4"), fixture);
+        mvc.perform(head(videoPath)).andExpect(status().isUnauthorized());
+        mvc.perform(get(videoPath).header("Range", "bytes=1-3")).andExpect(status().isUnauthorized());
+        mvc.perform(head(videoPath).session(member)).andExpect(status().isForbidden());
+        mvc.perform(get(videoPath).header("Range", "bytes=1-3").session(member)).andExpect(status().isForbidden());
+        mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "allow"))).andExpect(status().isOk());
+        mvc.perform(head(videoPath).session(member)).andExpect(status().isOk())
+                .andExpect(content().contentType("video/mp4"));
+        mvc.perform(get(videoPath).session(member)).andExpect(status().isOk())
+                .andExpect(content().bytes(fixture));
+        mvc.perform(get(videoPath).session(member).header("Range", "bytes=1-3"))
+                .andExpect(status().isPartialContent()).andExpect(header().string("Content-Range", "bytes 1-3/5"))
+                .andExpect(content().bytes(new byte[] {2, 3, 4}));
+        mvc.perform(get("/api/lessons/unknown/video").session(member)).andExpect(status().isNotFound());
+        mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "deny"))).andExpect(status().isOk());
+        mvc.perform(get(videoPath).session(member).header("Range", "bytes=1-3")).andExpect(status().isForbidden());
     }
 
     private MockHttpServletRequestBuilder update(MockHttpSession session, String path, Map<String, ?> body) throws Exception {
