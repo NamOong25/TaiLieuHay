@@ -64,9 +64,8 @@ class Accounts implements UserDetailsService {
 
     Profile profile(Authentication authentication) {
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken) return null;
-        boolean signedInAsAdmin = authentication.getAuthorities().stream().anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"));
         return find(authentication.getName())
-                .map(account -> new Profile(account.username(), signedInAsAdmin && account.role().equals("ADMIN") ? "admin" : "member"))
+                .map(account -> new Profile(account.username(), account.role().toLowerCase(Locale.ROOT)))
                 .orElse(null);
     }
 

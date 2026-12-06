@@ -98,9 +98,8 @@ export function Filters({ label, options, value, onChange }) {
   </div>;
 }
 
-export function lessonLink(course, lesson, denied = false) {
+export function lessonLink(course, lesson) {
   const params = new URLSearchParams({ course, video: lesson });
-  if (denied) params.set('access', 'denied');
   return `/lesson?${params}`;
 }
 

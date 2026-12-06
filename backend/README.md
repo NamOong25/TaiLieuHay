@@ -17,7 +17,7 @@ Bạn cũng có thể mở `pom.xml` trong IntelliJ và chạy `TaiLieuHayApplic
 
 ## Tài khoản quản trị viên
 
-Tạo tài khoản trên trang đăng ký. Trong HeidiSQL, chạy câu lệnh dưới đây trên cơ sở dữ liệu `tailieuhay` và thay tên bằng tài khoản bạn vừa tạo. Đăng xuất và đăng nhập lại để nhận vai trò quản trị viên.
+Tạo tài khoản trên trang đăng ký. Trong HeidiSQL, chạy câu lệnh dưới đây trên cơ sở dữ liệu `tailieuhay` và thay tên bằng tài khoản bạn vừa tạo. Nếu đã đăng nhập, tải lại trang `/admin` để nhận vai trò mới.
 
 ```sql
 UPDATE tailieuhay.accounts
@@ -26,6 +26,8 @@ WHERE username = 'ten_tai_khoan';
 ```
 
 Tài khoản đăng ký qua web mặc định có vai trò `MEMBER`. Spring Security giữ phiên ở máy chủ và dùng cookie `HttpOnly`. Phiên hết hạn sau 30 phút không hoạt động hoặc khi backend khởi động lại. Khi triển khai qua HTTPS, đặt `TAI_LIEU_HAY_SECURE_COOKIE=true` và chuyển tiếp `/api` qua cùng địa chỉ với frontend để trình duyệt gửi cookie phiên.
+
+Flyway chạy migration V2 để bổ sung quyền xem cho tài khoản cũ. Tài khoản chọn **Theo vai trò** dùng quyền mặc định của vai trò. Quản trị viên và học viên được xem mặc định, còn người dùng mới cần được cấp quyền. Các lựa chọn **Cho phép** và **Chặn** áp dụng riêng theo tài khoản và có ưu tiên cao hơn. Spring Boot kiểm tra quyền trên mỗi yêu cầu mở video.
 
 ## Kiểm thử
 

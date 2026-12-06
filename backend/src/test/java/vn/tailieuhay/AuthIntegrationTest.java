@@ -3,6 +3,7 @@ package vn.tailieuhay;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -69,8 +70,7 @@ class AuthIntegrationTest {
         mvc.perform(get("/api/admin/access").session(session)).andExpect(status().isForbidden());
 
         jdbc.update("UPDATE accounts SET role = 'ADMIN' WHERE username = ?", username);
-        mvc.perform(get("/api/admin/access").session(session)).andExpect(status().isForbidden());
-        mvc.perform(login(session, username, PASSWORD)).andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("admin"));
+        mvc.perform(get("/api/auth/session").session(session)).andExpect(jsonPath("$.user.role").value("admin"));
         mvc.perform(get("/api/admin/access").session(session)).andExpect(status().isOk());
         jdbc.update("UPDATE accounts SET role = 'MEMBER' WHERE username = ?", username);
         mvc.perform(get("/api/admin/access").session(session)).andExpect(status().isForbidden());
@@ -80,6 +80,62 @@ class AuthIntegrationTest {
         mvc.perform(withCsrf(post("/api/auth/logout").session(session), session)).andExpect(status().isOk());
         assertThat(session.isInvalid()).isTrue();
         mvc.perform(get("/api/admin/access")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void persistsVideoPermissionsAndUsesTheCurrentAccount() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String adminName = "admin_" + suffix;
+        String memberName = "member_" + suffix;
+        MockHttpSession admin = new MockHttpSession();
+        MockHttpSession member = new MockHttpSession();
+        String accountPath = "/api/admin/accounts/" + memberName;
+        String rolePath = "/api/admin/roles/student/video-access";
+        boolean originalStudentAccess = jdbc.queryForObject(
+                "SELECT can_watch FROM role_video_permissions WHERE role = 'STUDENT'", Boolean.class);
+        try {
+            mvc.perform(register(admin, adminName, PASSWORD)).andExpect(status().isCreated());
+            mvc.perform(register(member, memberName, PASSWORD)).andExpect(status().isCreated());
+            jdbc.update("UPDATE accounts SET role = 'ADMIN' WHERE username = ?", adminName);
+            mvc.perform(login(admin, adminName, PASSWORD)).andExpect(status().isOk());
+            mvc.perform(login(member, memberName, PASSWORD)).andExpect(status().isOk());
+
+            mvc.perform(get("/api/lessons/access")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/api/lessons/access").param("username", adminName).session(member)).andExpect(status().isForbidden());
+            mvc.perform(get("/api/admin/accounts").session(member)).andExpect(status().isForbidden());
+            mvc.perform(update(member, accountPath, Map.of("role", "admin", "access", "allow"))).andExpect(status().isForbidden());
+            mvc.perform(put(accountPath).session(admin).contentType("application/json").content("{}")).andExpect(status().isForbidden());
+            mvc.perform(update(admin, accountPath, Map.of("role", "owner", "access", "allow"))).andExpect(status().isBadRequest());
+            mvc.perform(update(admin, "/api/admin/accounts/missing_" + suffix, Map.of("role", "member", "access", "allow")))
+                    .andExpect(status().isNotFound());
+
+            mvc.perform(update(admin, rolePath, Map.of("canWatch", false))).andExpect(status().isOk());
+            mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "allow"))).andExpect(status().isOk());
+            mvc.perform(get("/api/auth/session").session(member)).andExpect(jsonPath("$.user.role").value("student"));
+            mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isOk()).andExpect(jsonPath("$.canWatch").value(true));
+
+            mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "deny"))).andExpect(status().isOk());
+            mvc.perform(update(admin, rolePath, Map.of("canWatch", true))).andExpect(status().isOk());
+            mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isForbidden());
+            var dashboard = mvc.perform(get("/api/admin/accounts").session(admin)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            var accounts = json.readValue(dashboard, VideoPermissions.Dashboard.class).accounts();
+            assertThat(accounts).contains(new VideoPermissions.AccountAccess(memberName, "student", "deny", false));
+            assertThat(dashboard).doesNotContain("password");
+
+            mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "inherit"))).andExpect(status().isOk());
+            mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isOk());
+            mvc.perform(update(admin, rolePath, Map.of("canWatch", false))).andExpect(status().isOk());
+            mvc.perform(get("/api/lessons/access").session(member)).andExpect(status().isForbidden());
+        } finally {
+            jdbc.update("UPDATE role_video_permissions SET can_watch = ? WHERE role = 'STUDENT'", originalStudentAccess);
+            jdbc.update("DELETE FROM accounts WHERE username IN (?, ?)", adminName, memberName);
+        }
+    }
+
+    private MockHttpServletRequestBuilder update(MockHttpSession session, String path, Map<String, ?> body) throws Exception {
+        return withCsrf(put(path).session(session).contentType("application/json")
+                .content(json.writeValueAsString(body)), session);
     }
 
     private MockHttpServletRequestBuilder register(MockHttpSession session, String username, String confirmation) throws Exception {

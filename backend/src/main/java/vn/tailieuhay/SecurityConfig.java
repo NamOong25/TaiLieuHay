@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,7 +32,7 @@ class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, Accounts accounts, ObjectMapper json) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, Accounts accounts, VideoPermissions permissions, ObjectMapper json) throws Exception {
         return http
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
@@ -40,6 +41,11 @@ class SecurityConfig {
                         .requestMatchers("/api/admin/**").access((authentication, context) -> {
                             var profile = accounts.profile(authentication.get());
                             return new AuthorizationDecision(profile != null && profile.role().equals("admin"));
+                        })
+                        .requestMatchers(HttpMethod.GET, "/api/lessons/access").access((authentication, context) -> {
+                            var user = authentication.get();
+                            return new AuthorizationDecision(user != null && user.isAuthenticated()
+                                    && !(user instanceof AnonymousAuthenticationToken) && permissions.canWatch(user));
                         })
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
