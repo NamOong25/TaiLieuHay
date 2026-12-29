@@ -1,0 +1,7 @@
+CREATE TABLE accounts (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(40) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(16) NOT NULL DEFAULT 'MEMBER',
+    CONSTRAINT accounts_role_check CHECK (role IN ('MEMBER', 'ADMIN'))
+);
