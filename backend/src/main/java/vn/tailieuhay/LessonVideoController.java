@@ -183,7 +183,7 @@ class LessonVideoController {
     ResponseEntity<Playback> playback(@PathVariable String lessonId) {
         String youtubeId = youtubeIds.get(lessonId);
         if (youtubeId != null) return playbackResponse(new Playback("youtube", youtubeId));
-        if (!available(lessonId)) return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+        if (!localVideoAvailable(lessonId)) return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
         return playbackResponse(new Playback("local", null));
     }
 
@@ -206,12 +206,16 @@ class LessonVideoController {
 
     @GetMapping("/api/lessons/{lessonId}/video")
     ResponseEntity<Resource> video(@PathVariable String lessonId) {
-        if (!available(lessonId)) return ResponseEntity.notFound().build();
+        if (!localVideoAvailable(lessonId)) return ResponseEntity.notFound().build();
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(VIDEO_MP4)
                 .body(new FileSystemResource(videoPath(lessonId)));
     }
 
-    boolean available(String lessonId) {
+    boolean canTrackProgress(String lessonId) {
+        return youtubeIds.containsKey(lessonId) || localVideoAvailable(lessonId);
+    }
+
+    private boolean localVideoAvailable(String lessonId) {
         if (!VIDEO_IDS.contains(lessonId)) return false;
         Path video = videoPath(lessonId);
         return Files.isRegularFile(video) && Files.isReadable(video);

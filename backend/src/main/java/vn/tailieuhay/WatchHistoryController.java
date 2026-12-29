@@ -45,7 +45,7 @@ class WatchHistoryController {
 
     @PutMapping("/api/lessons/{lesson}/progress")
     Progress save(Authentication account, @PathVariable String lesson, @RequestBody Update update) {
-        if (!videos.available(lesson)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (!videos.canTrackProgress(lesson)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         long now = System.currentTimeMillis();
         if (update.courseId() == null || !ID.matcher(update.courseId()).matches() || update.positionSeconds() == null
                 || update.positionSeconds() < 0 || update.positionSeconds() > 86_400 || update.completed() == null

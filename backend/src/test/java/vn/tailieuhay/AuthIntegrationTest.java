@@ -236,6 +236,20 @@ class AuthIntegrationTest {
                     .andExpect(jsonPath("$.current.positionSeconds").value(0));
             mvc.perform(get(history).session(other).param("lesson", lesson)).andExpect(status().isOk())
                     .andExpect(jsonPath("$.recent.length()").value(1)).andExpect(jsonPath("$.current.positionSeconds").value(25));
+
+            String youtubeLesson = "chien-thuat-part-2-bai-20";
+            String youtubeProgress = "/api/lessons/" + youtubeLesson + "/progress";
+            Map<String, Object> youtubePosition = Map.of("courseId", "chien-thuat-part-2", "positionSeconds", 175,
+                    "completed", false, "observedAt", observed + 400);
+            mvc.perform(update(first, youtubeProgress, youtubePosition))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.positionSeconds").value(175));
+            mvc.perform(get(history).session(newSession).param("lesson", youtubeLesson))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.current.positionSeconds").value(175))
+                    .andExpect(jsonPath("$.recent[0].lessonId").value(youtubeLesson));
+            mvc.perform(get(history).session(other).param("lesson", youtubeLesson))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.current").doesNotExist());
+            jdbc.update("UPDATE accounts SET video_access = 'DENY' WHERE username = ?", firstName);
+            mvc.perform(update(first, youtubeProgress, youtubePosition)).andExpect(status().isForbidden());
         } finally {
             jdbc.update("DELETE FROM accounts WHERE username IN (?, ?)", firstName, otherName);
         }

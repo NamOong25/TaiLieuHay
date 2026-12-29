@@ -5,23 +5,13 @@ import { courses, lessons } from './catalog-data.js';
 import { authLink, Icon, lessonLink } from './shared.jsx';
 import { accountRequest, useAuth } from './auth.jsx';
 import { ResumePlayback, TrackedLessonVideo, useWatchHistory, WatchHistory } from './watch-progress.jsx';
+import YouTubeLessonPlayer from './YouTubeLessonPlayer.jsx';
 
 const playbackNotices = {
   login: ['Đăng nhập để xem bài học', 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'],
   denied: ['Bạn chưa được cấp quyền xem', 'Liên hệ quản trị viên để được cấp quyền xem video.'],
   missing: ['Video chưa được gắn', 'Bạn có thể tiếp tục duyệt danh sách khóa học.'],
 };
-
-function YouTubeLessonPlayer({ videoId, title, startAt }) {
-  const start = startAt > 0 ? `?start=${Math.floor(startAt)}` : '';
-  return <section className="player" aria-label="Video bài học">
-    <div className="screen youtube-screen">
-      <iframe className="lesson-video" src={`https://www.youtube-nocookie.com/embed/${videoId}${start}`}
-        title={title} referrerPolicy="strict-origin-when-cross-origin"
-        allow="encrypted-media; picture-in-picture" allowFullScreen />
-    </div>
-  </section>;
-}
 
 function LessonPlayer({ lesson, lessonId, courseId, next, history, authLoading }) {
   const [playback, setPlayback] = useState({ status: 'idle' });
@@ -60,7 +50,8 @@ function LessonPlayer({ lesson, lessonId, courseId, next, history, authLoading }
     }
   }
 
-  if (status === 'youtube') return <YouTubeLessonPlayer videoId={playback.videoId} title={lesson.title} startAt={startAt} />;
+  if (status === 'youtube') return <YouTubeLessonPlayer videoId={playback.videoId} title={lesson.title}
+    lessonId={lessonId} courseId={courseId} startAt={startAt} clockOffset={history.history?.clockOffset} onSaved={history.saved} />;
   if (status === 'local') return <TrackedLessonVideo source={`/api/${lessonApi}/video`} poster={lessonPoster} title={lesson.title}
     lessonId={lessonId} courseId={courseId} startAt={startAt} clockOffset={history.history?.clockOffset}
     onSaved={history.saved} onError={() => setPlayback({ status: 'error' })} />;

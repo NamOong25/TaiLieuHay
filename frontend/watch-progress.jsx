@@ -49,14 +49,17 @@ export function useWatchHistory(lessonId, username) {
     return () => controller.abort();
   }, [lessonId, username, revision]);
 
-  const saved = useCallback((progress) => setHistory((previous) => {
-    if (previous?.current?.observedAt > progress.observedAt) return previous;
-    return {
-      ...previous,
-      current: progress,
-      recent: [progress, ...(previous?.recent ?? []).filter(({ lessonId: id }) => id !== progress.lessonId)].slice(0, 20),
-    };
-  }), []);
+  const saved = useCallback((progress) => {
+    setFailure(false);
+    setHistory((previous) => {
+      if (previous?.current?.observedAt > progress.observedAt) return previous;
+      return {
+        ...previous,
+        current: progress,
+        recent: [progress, ...(previous?.recent ?? []).filter(({ lessonId: id }) => id !== progress.lessonId)].slice(0, 20),
+      };
+    });
+  }, []);
 
   function retry() {
     setFailure(false);
@@ -77,7 +80,7 @@ export function WatchHistory({ user, state, loginUrl, current }) {
   return <section className="playlist watch-history" aria-labelledby="history-title">
     <div className="playlist-heading"><h2 id="history-title">Lịch sử xem</h2></div>
     {!user ? <p className="watch-history-message"><Link to={loginUrl}>Đăng nhập</Link> để xem lịch sử của bạn.</p>
-      : state.failure ? <p className="watch-history-message">Chưa tải được lịch sử. <button type="button" className="watch-retry" onClick={state.retry}>Thử lại</button></p>
+      : state.failure && !state.history ? <p className="watch-history-message">Chưa tải được lịch sử. <button type="button" className="watch-retry" onClick={state.retry}>Thử lại</button></p>
       : state.pending ? <p className="watch-history-message" role="status">Đang tải lịch sử…</p>
       : !entries.length ? <p className="watch-history-message">Các video đã xem sẽ xuất hiện ở đây.</p>
       : <ol className="playlist-items watch-history-items">{entries.map(({ progress, lesson, course }) => <li key={progress.lessonId}>
@@ -89,16 +92,17 @@ export function WatchHistory({ user, state, loginUrl, current }) {
   </section>;
 }
 
-export function TrackedLessonVideo({ source, poster, title, lessonId, courseId, startAt, clockOffset = 0, onSaved, onError }) {
-  const player = useRef(null);
-  const played = useRef(false);
+export function usePlaybackProgress({ lessonId, courseId, clockOffset = 0, onSaved, readPosition }) {
   const active = useRef(false);
   const latest = useRef(null);
   const lastSent = useRef(null);
   const sentAt = useRef(0);
   const token = useRef(null);
   const tokenRequest = useRef(null);
+  const clock = useRef(clockOffset);
   const [saveFailed, setSaveFailed] = useState(false);
+
+  useEffect(() => { clock.current = clockOffset; }, [clockOffset]);
 
   const flush = useCallback(function sendProgress(keepalive = false) {
     const update = latest.current;
@@ -132,19 +136,26 @@ export function TrackedLessonVideo({ source, poster, title, lessonId, courseId, 
     });
   }, [courseId, lessonId, onSaved]);
 
-  const capture = useCallback((video) => {
-    if (!played.current || !video || !Number.isFinite(video.currentTime)) return;
-    const positionSeconds = Math.floor(video.currentTime);
-    if (latest.current?.positionSeconds === positionSeconds && latest.current?.completed === video.ended) return;
-    const observedAt = Math.max(Date.now() + clockOffset, (latest.current?.observedAt ?? 0) + 1);
-    latest.current = { positionSeconds, completed: video.ended, observedAt };
-  }, [clockOffset]);
+  const capture = useCallback(() => {
+    const position = readPosition();
+    if (!position || !Number.isFinite(position.seconds) || position.seconds < 0) return;
+    const positionSeconds = Math.floor(position.seconds);
+    const { completed } = position;
+    if (latest.current?.positionSeconds === positionSeconds && latest.current?.completed === completed) return;
+    const observedAt = Math.max(Date.now() + clock.current, (latest.current?.observedAt ?? 0) + 1);
+    latest.current = { positionSeconds, completed, observedAt };
+  }, [readPosition]);
+
+  const record = useCallback((force = false) => {
+    capture();
+    if (force || performance.now() - sentAt.current >= saveInterval) flush();
+  }, [capture, flush]);
 
   useEffect(() => {
     active.current = true;
     flush();
     function saveOnLeave() {
-      capture(player.current);
+      capture();
       flush(true);
     }
     function saveWhenHidden() {
@@ -160,9 +171,20 @@ export function TrackedLessonVideo({ source, poster, title, lessonId, courseId, 
     };
   }, [capture, flush]);
 
-  function saveEvent(event) {
-    capture(event.currentTarget);
-    flush();
+  return { record, saveFailed };
+}
+
+export function TrackedLessonVideo({ source, poster, title, lessonId, courseId, startAt, clockOffset, onSaved, onError }) {
+  const player = useRef(null);
+  const played = useRef(false);
+  const readPosition = useCallback(() => {
+    const video = player.current;
+    return played.current && video ? { seconds: video.currentTime, completed: video.ended } : null;
+  }, []);
+  const { record, saveFailed } = usePlaybackProgress({ lessonId, courseId, clockOffset, onSaved, readPosition });
+
+  function saveEvent() {
+    record(true);
   }
 
   function load(event) {
@@ -174,12 +196,9 @@ export function TrackedLessonVideo({ source, poster, title, lessonId, courseId, 
   return <section className="player" aria-label="Video bài học">
     <div className="screen"><video ref={player} className="lesson-video" src={source} poster={poster} controls playsInline
       aria-label={title} onError={onError} onLoadedMetadata={load}
-      onPlaying={(event) => { played.current = true; saveEvent(event); }}
+      onPlaying={() => { played.current = true; saveEvent(); }}
       onPause={saveEvent} onSeeked={saveEvent} onEnded={saveEvent}
-      onTimeUpdate={(event) => {
-        capture(event.currentTarget);
-        if (performance.now() - sentAt.current >= saveInterval) flush();
-      }} /></div>
+      onTimeUpdate={() => record()} /></div>
     {saveFailed && <p className="watch-history-message" role="status">Chưa lưu được vị trí xem. TaiLieuHay sẽ thử lại khi bạn tiếp tục xem.</p>}
   </section>;
 }
