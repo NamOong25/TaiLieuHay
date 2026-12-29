@@ -1,0 +1,75 @@
+#root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.return-button { margin-top: 18px; }
+
+.course-menu { position: relative; }
+.course-menu-toggle {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 6px 0;
+  background: transparent;
+  color: inherit;
+  white-space: nowrap;
+}
+.course-menu-toggle[data-current]::after {
+  position: absolute;
+  inset: auto 0 1px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+.course-menu-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.course-menu-list {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  min-width: 182px;
+  margin: 0;
+  padding: 5px;
+  transform: translateX(-50%);
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--deep);
+  box-shadow: 0 8px 20px #0004;
+}
+.site-header .course-menu-list a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 7px;
+}
+.site-header .course-menu-list a[aria-current="page"]::after { content: none; }
+.course-menu-list a:hover, .course-menu-list a[aria-current="page"] { background: var(--surface-active); color: var(--accent); }
+
+.course-group-back { display: inline-flex; align-items: center; gap: 8px; }
+.course-group-back:hover { text-decoration: underline; }
+
+.course-intro--focused, .catalog--focused { padding-block: clamp(24px, 3vw, 36px); }
+.course-intro--focused .course-intro-layout { grid-template-columns: minmax(0, 1fr); }
+.catalog--focused .course-grid { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+.catalog--focused .course-card { min-height: 0; padding: clamp(18px, 3vw, 30px); }
+.catalog--focused .course-card h2 { margin-top: 0; font-size: clamp(23px, 2.3vw, 30px); }
+.catalog--focused .course-action { flex-wrap: wrap; gap: 12px; }
+
+.lesson-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.youtube-screen { min-height: 200px; }
+.youtube-screen iframe { border: 0; }
+.screen .lesson-poster { object-fit: contain; background: #fff; }
+.lesson-preview:not(:has(.access-card))::after { background: transparent; }
+
+.lesson-sidebar { display: grid; min-width: 0; gap: 18px; }
+.watch-history-items { max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
+.watch-history-message { margin: 0; padding: 14px 20px; color: var(--muted); font-size: 14px; }
+.watch-history-message a, .watch-retry { color: var(--accent); font: inherit; text-decoration: underline; }
+.watch-retry { border: 0; padding: 0; background: transparent; }
+.resume-card { max-width: 100%; }
+.resume-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
