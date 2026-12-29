@@ -42,7 +42,7 @@ class Accounts implements UserDetailsService {
     boolean register(String username, String password) {
         final String hash = passwords.encode(password);
         try {
-            jdbc.update("INSERT INTO accounts (username, password_hash) VALUES (?, ?)", username, hash);
+            jdbc.update("INSERT INTO accounts (username, password_hash, video_access) VALUES (?, ?, 'DENY')", username, hash);
             return true;
         } catch (DuplicateKeyException ignored) {
             return false;

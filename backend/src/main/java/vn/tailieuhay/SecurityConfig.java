@@ -43,7 +43,8 @@ class SecurityConfig {
                             return new AuthorizationDecision(profile != null && profile.role().equals("admin"));
                         })
                         .requestMatchers(HttpMethod.GET, "/api/me/watch-history").authenticated()
-                        .requestMatchers("/api/lessons/access", "/api/lessons/*/video", "/api/lessons/*/progress").access((authentication, context) -> {
+                        .requestMatchers("/api/lessons/access", "/api/lessons/*/video", "/api/lessons/*/progress",
+                                "/api/lessons/*/playback").access((authentication, context) -> {
                             var user = authentication.get();
                             return new AuthorizationDecision(user != null && user.isAuthenticated()
                                     && !(user instanceof AnonymousAuthenticationToken) && permissions.canWatch(user));

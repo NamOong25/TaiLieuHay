@@ -4,7 +4,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class LessonVideoController {
     private static final MediaType VIDEO_MP4 = MediaType.parseMediaType("video/mp4");
+    private static final Pattern YOUTUBE_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
     private static final Map<String, String> VIDEO_FILE_ALIASES = Map.of(
             "ets-2022-test-7-part-5-phan-1", "chien-thuat-part-5-bai-28",
             "ets-2022-test-2-part-3-phan-1", "chien-thuat-part-3-bai-26",
@@ -166,9 +171,37 @@ class LessonVideoController {
             "ets-2022-test-1-part-7-phan-4",
             "ets-2022-test-1-part-7-phan-5");
     private final Path videoDirectory;
+    private final Map<String, String> youtubeIds;
 
-    LessonVideoController(@Value("${tailieuhay.video-directory:../.data/videos}") String videoDirectory) {
+    LessonVideoController(@Value("${tailieuhay.video-directory:../.data/videos}") String videoDirectory,
+                          @Value("${TAI_LIEU_HAY_YOUTUBE_LESSON_IDS:}") String youtubeConfig, ObjectMapper json) {
         this.videoDirectory = Path.of(videoDirectory).toAbsolutePath().normalize();
+        this.youtubeIds = readYouTubeIds(youtubeConfig, json);
+    }
+
+    @GetMapping("/api/lessons/{lessonId}/playback")
+    ResponseEntity<Playback> playback(@PathVariable String lessonId) {
+        String youtubeId = youtubeIds.get(lessonId);
+        if (youtubeId != null) return playbackResponse(new Playback("youtube", youtubeId));
+        if (!available(lessonId)) return ResponseEntity.notFound().cacheControl(CacheControl.noStore()).build();
+        return playbackResponse(new Playback("local", null));
+    }
+
+    private static ResponseEntity<Playback> playbackResponse(Playback playback) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore().cachePrivate()).body(playback);
+    }
+
+    private static Map<String, String> readYouTubeIds(String config, ObjectMapper json) {
+        if (config.isBlank()) return Map.of();
+        try {
+            Map<String, String> ids = json.readValue(config, new TypeReference<>() {});
+            if (ids != null && ids.values().stream().allMatch(id -> id != null && YOUTUBE_ID.matcher(id).matches())) {
+                return Map.copyOf(ids);
+            }
+        } catch (JsonProcessingException ignored) {
+            // Keep the private configuration value out of startup logs.
+        }
+        throw new IllegalStateException("TAI_LIEU_HAY_YOUTUBE_LESSON_IDS must be a JSON object containing valid YouTube IDs.");
     }
 
     @GetMapping("/api/lessons/{lessonId}/video")
@@ -187,4 +220,6 @@ class LessonVideoController {
     private Path videoPath(String lessonId) {
         return videoDirectory.resolve(VIDEO_FILE_ALIASES.getOrDefault(lessonId, lessonId) + ".mp4");
     }
+
+    record Playback(String type, String videoId) {}
 }

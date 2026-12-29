@@ -3,21 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import lessonPoster from '../assets/toeic-lesson-poster.png';
 import { courses, lessons } from './catalog-data.js';
 import { authLink, Icon, lessonLink } from './shared.jsx';
-import { useAuth } from './auth.jsx';
+import { accountRequest, useAuth } from './auth.jsx';
 import { ResumePlayback, TrackedLessonVideo, useWatchHistory, WatchHistory } from './watch-progress.jsx';
-
-function readYouTubeVideos(value) {
-  try {
-    return JSON.parse(value || '{}') ?? {};
-  } catch {
-    return {};
-  }
-}
-
-const youtubeVideos = {
-  ...readYouTubeVideos(import.meta.env.VITE_TEST1_YOUTUBE_IDS),
-  ...readYouTubeVideos(import.meta.env.VITE_YOUTUBE_LESSON_IDS),
-};
 
 const playbackNotices = {
   login: ['Đăng nhập để xem bài học', 'Sử dụng tài khoản TaiLieuHay để tiếp tục.'],
@@ -25,10 +12,11 @@ const playbackNotices = {
   missing: ['Video chưa được gắn', 'Bạn có thể tiếp tục duyệt danh sách khóa học.'],
 };
 
-function YouTubeLessonPlayer({ videoId, title }) {
+function YouTubeLessonPlayer({ videoId, title, startAt }) {
+  const start = startAt > 0 ? `?start=${Math.floor(startAt)}` : '';
   return <section className="player" aria-label="Video bài học">
     <div className="screen youtube-screen">
-      <iframe className="lesson-video" src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+      <iframe className="lesson-video" src={`https://www.youtube-nocookie.com/embed/${videoId}${start}`}
         title={title} referrerPolicy="strict-origin-when-cross-origin"
         allow="encrypted-media; picture-in-picture" allowFullScreen />
     </div>
@@ -36,14 +24,15 @@ function YouTubeLessonPlayer({ videoId, title }) {
 }
 
 function LessonPlayer({ lesson, lessonId, courseId, next, history, authLoading }) {
-  const [status, setStatus] = useState(null);
+  const [playback, setPlayback] = useState({ status: 'idle' });
   const [startAt, setStartAt] = useState(0);
   const action = useRef(null);
   const request = useRef(null);
+  const { status } = playback;
   const notice = playbackNotices[status];
   const progress = history.history?.current;
   const loading = authLoading || history.pending;
-  const source = `/api/lessons/${encodeURIComponent(lessonId)}/video`;
+  const lessonApi = `lessons/${encodeURIComponent(lessonId)}`;
 
   useEffect(() => {
     if (notice || status === 'error') action.current?.focus();
@@ -55,20 +44,26 @@ function LessonPlayer({ lesson, lessonId, courseId, next, history, authLoading }
     request.current?.abort();
     request.current = controller;
     setStartAt(seconds);
-    setStatus('checking');
+    setPlayback({ status: 'checking' });
     try {
-      const response = await fetch(source, { method: 'HEAD', signal: controller.signal });
+      const source = await accountRequest(`${lessonApi}/playback`, { cache: 'no-store', signal: controller.signal });
       if (controller.signal.aborted) return;
-      const videoReady = response.ok && response.headers.get('Content-Type')?.startsWith('video/');
-      setStatus(videoReady ? 'ready' : ({ 401: 'login', 403: 'denied', 404: 'missing' })[response.status] ?? 'error');
-    } catch {
-      if (!controller.signal.aborted) setStatus('error');
+      if (source.type === 'youtube' && typeof source.videoId === 'string' && /^[\w-]{11}$/.test(source.videoId)) {
+        setPlayback({ status: 'youtube', videoId: source.videoId });
+      } else {
+        setPlayback({ status: source.type === 'local' ? 'local' : 'error' });
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setPlayback({ status: ({ 401: 'login', 403: 'denied', 404: 'missing' })[error.status] ?? 'error' });
+      }
     }
   }
 
-  if (status === 'ready') return <TrackedLessonVideo source={source} poster={lessonPoster} title={lesson.title}
+  if (status === 'youtube') return <YouTubeLessonPlayer videoId={playback.videoId} title={lesson.title} startAt={startAt} />;
+  if (status === 'local') return <TrackedLessonVideo source={`/api/${lessonApi}/video`} poster={lessonPoster} title={lesson.title}
     lessonId={lessonId} courseId={courseId} startAt={startAt} clockOffset={history.history?.clockOffset}
-    onSaved={history.saved} onError={() => setStatus('error')} />;
+    onSaved={history.saved} onError={() => setPlayback({ status: 'error' })} />;
 
   return <section className="player" aria-label="Video bài học">
     <div className="screen lesson-preview">
@@ -114,8 +109,6 @@ function LessonContent({ user, authLoading, course, current }) {
   const lesson = lessons[current];
   const index = course.lessons.indexOf(current);
   const path = (id) => id ? lessonLink(course.id, id) : undefined;
-  const videoId = youtubeVideos[current];
-  const playsOnYouTube = typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId);
   const history = useWatchHistory(current, user?.username);
 
   useEffect(() => { document.title = `${lesson.title} | TaiLieuHay`; }, [lesson]);
@@ -124,8 +117,7 @@ function LessonContent({ user, authLoading, course, current }) {
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link to="/courses">Khóa học</Link><Icon name="chevron" /><span>{course.title}</span></nav>
     <div className="lesson-layout">
       <div className="player-column">
-        {playsOnYouTube ? <YouTubeLessonPlayer videoId={videoId} title={lesson.title} />
-          : <LessonPlayer lesson={lesson} lessonId={current} courseId={course.id} next={path(current)} history={history} authLoading={authLoading} />}
+        <LessonPlayer lesson={lesson} lessonId={current} courseId={course.id} next={path(current)} history={history} authLoading={authLoading} />
         <article className="lesson-details">
           <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span>{lesson.length && <span className="duration">{lesson.length}</span>}</div>
           <h1>{lesson.title}</h1><p>{lesson.description ?? lesson.teacher}</p>

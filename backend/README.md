@@ -27,13 +27,15 @@ WHERE username = 'ten_tai_khoan';
 
 Tài khoản đăng ký qua web mặc định có vai trò `MEMBER`. Spring Security giữ phiên ở máy chủ và dùng cookie `HttpOnly`. Phiên hết hạn sau 30 phút không hoạt động hoặc khi backend khởi động lại. Khi triển khai qua HTTPS, đặt `TAI_LIEU_HAY_SECURE_COOKIE=true` và chuyển tiếp `/api` qua cùng địa chỉ với frontend để trình duyệt gửi cookie phiên.
 
-Flyway chạy migration V2 để bổ sung quyền xem cho tài khoản cũ. Tài khoản chọn **Theo vai trò** dùng quyền mặc định của vai trò. Quản trị viên và học viên được xem mặc định, còn người dùng mới cần được cấp quyền. Các lựa chọn **Cho phép** và **Chặn** áp dụng riêng theo tài khoản và có ưu tiên cao hơn. Spring Boot kiểm tra quyền trên mỗi yêu cầu mở video.
+Tài khoản mới bắt đầu với quyền **Chặn**. Vào `/admin` → **Tài khoản** → **Chỉnh quyền** và chọn **Cho phép** để cấp quyền xem. Tài khoản chọn **Theo vai trò** dùng quyền mặc định của vai trò. Quyền đã cấp cho tài khoản hiện có được giữ trong MariaDB. Spring Boot kiểm tra quyền trên mỗi yêu cầu mở video.
 
-## Video từ máy
+## Video bài học
+
+Đặt JSON mã bài học → mã video YouTube trong biến `TAI_LIEU_HAY_YOUTUBE_LESSON_IDS` của service Spring Boot trên Railway. Khi phát triển trên máy, có thể lưu biến này trong `backend/.env.local` và khởi động lại Spring Boot. Spring Boot trả mã của từng bài qua `/api/lessons/{lessonId}/playback` sau khi xác thực phiên và quyền xem.
 
 Bộ **ETS 2022 – Test 1** đọc 13 tệp MP4 từ thư mục `.data/videos` ở gốc dự án. Tên mỗi tệp là mã bài học, ví dụ `ets-2022-test-1-part-1.mp4` và `ets-2022-test-1-part-7-phan-1.mp4`. Nếu khởi động backend với thư mục làm việc khác `backend`, đặt `--tailieuhay.video-directory` trỏ đến thư mục chứa video. Thư mục `.data` được Git bỏ qua.
 
-Frontend phát qua `/api/lessons/{lessonId}/video` trên cùng địa chỉ web. Backend kiểm tra quyền của phiên đăng nhập khi trình duyệt mở video và khi yêu cầu thêm dữ liệu để tua.
+Frontend phát video lưu trên máy qua `/api/lessons/{lessonId}/video` trên cùng địa chỉ web. Backend kiểm tra quyền của phiên đăng nhập khi trình duyệt mở video và khi yêu cầu thêm dữ liệu để tua.
 
 ## Kiểm thử
 

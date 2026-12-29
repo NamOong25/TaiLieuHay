@@ -1,6 +1,7 @@
 package vn.tailieuhay;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -47,6 +48,7 @@ class AuthIntegrationTest {
         registry.add("spring.datasource.username", () -> mariaDb ? System.getenv("TAI_LIEU_HAY_TEST_DB_USER") : "sa");
         registry.add("spring.datasource.password", () -> mariaDb ? System.getenv("TAI_LIEU_HAY_TEST_DB_PASSWORD") : "");
         registry.add("tailieuhay.video-directory", () -> videoDirectory.toString());
+        registry.add("TAI_LIEU_HAY_YOUTUBE_LESSON_IDS", () -> "{\"chien-thuat-part-2-bai-20\":\"testVideo01\"}");
     }
 
     @Test
@@ -70,6 +72,7 @@ class AuthIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT password_hash FROM accounts WHERE username = ?", String.class, username))
                 .hasSize(96).isNotEqualTo(PASSWORD);
         assertThat(jdbc.queryForObject("SELECT role FROM accounts WHERE username = ?", String.class, username)).isEqualTo("MEMBER");
+        assertThat(jdbc.queryForObject("SELECT video_access FROM accounts WHERE username = ?", String.class, username)).isEqualTo("DENY");
 
         mvc.perform(login(session, username, "không đúng")).andExpect(status().isUnauthorized());
         String originalSessionId = session.getId();
@@ -145,13 +148,25 @@ class AuthIntegrationTest {
 
     private void checkMediaAccess(MockHttpSession admin, MockHttpSession member, String accountPath) throws Exception {
         String videoPath = "/api/lessons/ets-2022-test-1-part-1/video";
+        String localPlayback = "/api/lessons/ets-2022-test-1-part-1/playback";
+        String youtubePlayback = "/api/lessons/chien-thuat-part-2-bai-20/playback";
         byte[] fixture = {1, 2, 3, 4, 5};
         Files.write(videoDirectory.resolve("ets-2022-test-1-part-1.mp4"), fixture);
+        mvc.perform(get(youtubePlayback)).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.videoId").doesNotExist());
+        mvc.perform(get(youtubePlayback).session(member)).andExpect(status().isForbidden()).andExpect(jsonPath("$.videoId").doesNotExist());
+        mvc.perform(get(localPlayback).session(member)).andExpect(status().isForbidden());
         mvc.perform(head(videoPath)).andExpect(status().isUnauthorized());
         mvc.perform(get(videoPath).header("Range", "bytes=1-3")).andExpect(status().isUnauthorized());
         mvc.perform(head(videoPath).session(member)).andExpect(status().isForbidden());
         mvc.perform(get(videoPath).header("Range", "bytes=1-3").session(member)).andExpect(status().isForbidden());
         mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "allow"))).andExpect(status().isOk());
+        mvc.perform(get(youtubePlayback).session(member)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("no-store")))
+                .andExpect(header().string("Cache-Control", containsString("private")))
+                .andExpect(jsonPath("$.type").value("youtube"))
+                .andExpect(jsonPath("$.videoId").value("testVideo01"));
+        mvc.perform(get(localPlayback).session(member)).andExpect(status().isOk()).andExpect(jsonPath("$.type").value("local"));
+        mvc.perform(get("/api/lessons/unknown/playback").session(member)).andExpect(status().isNotFound());
         mvc.perform(head(videoPath).session(member)).andExpect(status().isOk())
                 .andExpect(content().contentType("video/mp4"));
         mvc.perform(get(videoPath).session(member)).andExpect(status().isOk())
@@ -169,6 +184,7 @@ class AuthIntegrationTest {
         }
         mvc.perform(get("/api/lessons/unknown/video").session(member)).andExpect(status().isNotFound());
         mvc.perform(update(admin, accountPath, Map.of("role", "student", "access", "deny"))).andExpect(status().isOk());
+        mvc.perform(get(youtubePlayback).session(member)).andExpect(status().isForbidden()).andExpect(jsonPath("$.videoId").doesNotExist());
         mvc.perform(get(videoPath).session(member).header("Range", "bytes=1-3")).andExpect(status().isForbidden());
     }
 
