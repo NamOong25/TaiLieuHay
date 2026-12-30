@@ -13,7 +13,7 @@ function AccountTable({ accounts, inspected, onEdit, onInspect }) {
       <thead><tr>{['Tên đăng nhập', 'Vai trò', 'Quyền theo tài khoản', 'Quyền xem video', 'Thao tác'].map((heading) => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
       <tbody>{accounts.length ? accounts.map(({ username, role, access, canWatch }) => (
         <tr key={username} className={username === inspected ? 'selected-row' : undefined}>
-          <th scope="row">{username}</th><td data-label="Vai trò">{roles[role]}</td><td data-label="Quyền theo tài khoản">{accessLabels[access]}</td>
+          <th scope="row">{username}</th><td data-label="Vai trò"><span className="role-badge" data-role={role}>{roles[role]}</span></td><td data-label="Quyền theo tài khoản">{accessLabels[access]}</td>
           <td data-label="Quyền xem video"><span className={`access-result${canWatch ? ' allowed' : ''}`}><Icon name={canWatch ? 'check' : 'lock'} /> {canWatch ? 'Được xem' : 'Chưa được xem'}</span></td>
           <td><div className="row-actions">
             <button type="button" className="mini-button" onClick={() => onEdit(username)}>Chỉnh sửa</button>
@@ -99,15 +99,15 @@ export default function AdminPage() {
 
   return <div className="admin-layout">
     <nav className="admin-nav" aria-label="Điều hướng quản trị">
-      <button className="admin-nav-button" type="button" aria-pressed={view === 'accounts'} onClick={() => setView('accounts')}>Tài khoản người dùng</button>
-      <button className="admin-nav-button" type="button" aria-pressed={view === 'roles'} onClick={() => setView('roles')}>Vai trò &amp; quyền xem</button>
+      <button className="admin-nav-button" type="button" aria-pressed={view === 'accounts'} onClick={() => setView('accounts')}><Icon name="user" /> Quản lý tài khoản</button>
+      <button className="admin-nav-button" type="button" aria-pressed={view === 'roles'} onClick={() => setView('roles')}><Icon name="shield" /> Vai trò &amp; quyền xem</button>
     </nav>
     <main className="admin-main">
       <p className="form-feedback" role={feedback?.error ? 'alert' : 'status'}>{busy ? 'Đang lưu…' : feedback?.error ?? feedback?.message}</p>
       <section aria-labelledby="accounts-title" hidden={view !== 'accounts'}>
         <h1 id="accounts-title">Quản lý tài khoản người dùng</h1>
         <div className="admin-toolbar" role="search">
-          <div className="admin-search"><label className="sr-only" htmlFor="account-search">Tìm theo tên đăng nhập</label><input type="search" id="account-search" placeholder="Tìm theo tên đăng nhập" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
+          <div className="admin-search"><label className="sr-only" htmlFor="account-search">Tìm theo tên đăng nhập</label><Icon name="search" /><input type="search" id="account-search" placeholder="Tìm theo tên đăng nhập" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
           <label className="sr-only" htmlFor="role-filter">Lọc theo vai trò</label>
           <select id="role-filter" value={role} onChange={(event) => setRole(event.target.value)}><option value="all">Tất cả vai trò</option>{roleOptions}</select>
         </div>

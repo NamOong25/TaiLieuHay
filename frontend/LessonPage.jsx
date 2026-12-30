@@ -108,17 +108,20 @@ function LessonContent({ user, authLoading, course, current }) {
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link to="/courses">Khóa học</Link><Icon name="chevron" /><span>{course.title}</span></nav>
     <div className="lesson-layout">
       <div className="player-column">
+        <div className="lesson-heading">
+          <h1>{lesson.title}</h1>
+          <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span>{lesson.length && <span className="duration">{lesson.length}</span>}</div>
+        </div>
         <LessonPlayer lesson={lesson} lessonId={current} courseId={course.id} next={path(current)} history={history} authLoading={authLoading} />
         <article className="lesson-details">
-          <div className="lesson-meta"><span className="badge">Bài {orderNumber(index)} · {lesson.topic.split(' · ')[0]}</span>{lesson.length && <span className="duration">{lesson.length}</span>}</div>
-          <h1>{lesson.title}</h1><p>{lesson.description ?? lesson.teacher}</p>
+          <p>{lesson.description ?? lesson.teacher}</p>
           <nav className="lesson-navigation" aria-label="Chuyển bài học"><LessonStep to={path(course.lessons[index - 1])} /><LessonStep to={path(course.lessons[index + 1])} forward /></nav>
         </article>
       </div>
       <aside className="lesson-sidebar" aria-label="Thông tin xem bài học">
         <WatchHistory user={user} state={history} loginUrl={authLink('login', path(current))} current={current} />
         <section className="playlist" aria-labelledby="playlist-title">
-        <div className="playlist-heading"><h2 id="playlist-title">Danh sách bài học</h2><span className="duration">{course.lessons.length} bài học</span></div>
+        <div className="playlist-heading"><h2 id="playlist-title"><Icon name="list" /> Danh sách bài học</h2><span className="duration">{course.lessons.length} bài học</span></div>
         <ol className="playlist-items">{course.lessons.map((id, position) => <li key={id}>
           <Link className="playlist-item" to={path(id)} aria-current={id === current ? 'true' : undefined}>
             <Icon name={id === current ? 'play' : 'circlePlay'} />

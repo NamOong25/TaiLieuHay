@@ -78,7 +78,7 @@ export function WatchHistory({ user, state, loginUrl, current }) {
   });
 
   return <section className="playlist watch-history" aria-labelledby="history-title">
-    <div className="playlist-heading"><h2 id="history-title">Lịch sử xem</h2></div>
+    <div className="playlist-heading"><h2 id="history-title"><Icon name="clock" /> Lịch sử xem</h2></div>
     {!user ? <p className="watch-history-message"><Link to={loginUrl}>Đăng nhập</Link> để xem lịch sử của bạn.</p>
       : state.failure && !state.history ? <p className="watch-history-message">Chưa tải được lịch sử. <button type="button" className="watch-retry" onClick={state.retry}>Thử lại</button></p>
       : state.pending ? <p className="watch-history-message" role="status">Đang tải lịch sử…</p>

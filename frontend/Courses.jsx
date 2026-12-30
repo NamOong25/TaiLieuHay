@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { courseGroups, courses } from './catalog-data.js';
-import { Filters, Icon, lessonLink, searchText } from './shared.jsx';
+import { courseGroups, courses, lessons } from './catalog-data.js';
+import { CourseImage, Filters, Icon, lessonLink, searchText } from './shared.jsx';
 
 const levelFilters = [['all', 'Tất cả trình độ'], ['450', 'Mục tiêu 450+'], ['550', 'Mục tiêu 550+'], ['750', 'Mục tiêu 750+']];
 
 function CourseCard({ course }) {
+  const firstLesson = course.lessons[0];
+  const thumbnail = course.id.startsWith('ets-') ? 'toeic-answer-sheet' : lessons[firstLesson]?.image;
+
   return <article className="course-card">
-    {course.level && <div className="course-meta"><span className="badge">Mục tiêu {course.level}+</span></div>}
-    <h2>{course.title}</h2><p>{course.description}</p>
-    <div className="course-action">
-      <div className="course-numbers"><span><Icon name="layers" /> {course.count} bài học</span>{course.duration && <span><Icon name="clock" /> {course.duration}</span>}</div>
-      <Link className="button button-primary" to={lessonLink(course.id, course.lessons[0])}>Vào học</Link>
+    <div className="course-thumbnail"><CourseImage name={thumbnail} /></div>
+    <div className="course-copy">
+      {course.level && <div className="course-meta"><span className="badge">Mục tiêu {course.level}+</span></div>}
+      <h2>{course.title}</h2>
+      <p>{course.description}</p>
+      <div className="course-numbers"><span><Icon name="list" /> {course.count} bài học</span>{course.duration && <span><Icon name="clock" /> {course.duration}</span>}</div>
+      <Link className="button button-primary course-enter" to={lessonLink(course.id, firstLesson)}>Vào học <Icon name="chevron" /></Link>
     </div>
   </article>;
 }
@@ -34,18 +39,17 @@ function CourseCatalog({ group }) {
     return (level === 'all' || course.level === level) && terms.every((term) => content.includes(term));
   });
 
-  return <main>
+  return <main className="courses-page">
     <section className={focused ? 'course-intro course-intro--focused' : 'course-intro'}>
       <div className="shell course-intro-layout">
         <div>
-          {group ? <Link className="eyebrow course-group-back" to="/courses"><Icon name="back" /> Tất cả khóa học</Link> : <p className="eyebrow">Lộ trình học</p>}
+          {group && <Link className="course-group-back" to="/courses"><Icon name="back" /> Tất cả khóa học</Link>}
           <h1>{group?.title ?? 'Khóa học TOEIC'}</h1>
-          {showSearch && <p>Tìm khóa học theo nội dung hoặc mức điểm bạn muốn đạt.</p>}
         </div>
         {showSearch && <form className="course-search" role="search" onSubmit={(event) => event.preventDefault()}>
           <label className="sr-only" htmlFor="course-query">Tìm khóa học</label>
+          <Icon name="search" />
           <input id="course-query" type="search" placeholder="Tìm khóa học TOEIC" value={query} onChange={(event) => setQuery(event.target.value)} />
-          <button type="submit" className="round-button" aria-label="Tìm khóa học"><Icon name="search" /></button>
         </form>}
       </div>
     </section>

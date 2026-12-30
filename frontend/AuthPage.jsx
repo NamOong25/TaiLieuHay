@@ -66,7 +66,7 @@ export default function AuthPage({ registration = false }) {
 
   return <main className="shell auth-page">
     <section className="auth-card" aria-labelledby="auth-title">
-      <figure className="auth-photo"><CourseImage name="auth" width={720} height={720} eager /><figcaption>Luyện TOEIC cùng TaiLieuHay</figcaption></figure>
+      <figure className="auth-photo"><CourseImage name="study-hero" width={960} height={640} eager /><figcaption>Luyện TOEIC cùng TaiLieuHay</figcaption></figure>
       <div className="auth-content">
         <h1 id="auth-title">{title}</h1>
         <form method="post" onSubmit={handleSubmit} onInput={handleInput}>

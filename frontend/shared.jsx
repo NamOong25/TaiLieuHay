@@ -17,6 +17,11 @@ const paths = {
   chevronDown: <path d="m6 9 6 6 6-6" />,
   search: <><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  document: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6m-6 4h6m-6 4h4" /></>,
+  target: <><path d="M20.5 10a8.8 8.8 0 1 1-6.4-6.5M16.5 12a4.5 4.5 0 1 1-4.5-4.5m0 4.5 7-7m0 0V2m0 3h3" /><circle cx="12" cy="12" r=".8" /></>,
+  list: <path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1" />,
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2" /></>,
+  shield: <path d="M12 3 5 6v5c0 4.3 2.8 7.8 7 10 4.2-2.2 7-5.7 7-10V6zm-3 9 2 2 4-4" />,
   award: <><circle cx="12" cy="9" r="5" /><path d="m8 13-1 8 5-2 5 2-1-8m-6-4 1 1 3-3" /></>,
   layers: <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5" />,
   lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" /></>,
@@ -32,14 +37,15 @@ export function Icon({ name }) {
 }
 
 export function CourseImage({ name, eager = false, width = 768, height = 432 }) {
-  return <img src={images[`../assets/${name}.jpg`]} alt="" width={width} height={height} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />;
+  const source = images[`../assets/${name}.jpg`] ?? images['../assets/ets.jpg'];
+  return <img src={source} alt="" width={width} height={height} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />;
 }
 
 export { logo };
 
 function Brand({ footer = false }) {
   return <Link className={`brand${footer ? ' footer-brand' : ''}`} to="/">
-    {!footer && <span className="brand-mark"><img src={logo} alt="" width="40" height="40" /></span>}
+    {!footer && <span className="brand-mark"><Icon name="book" /></span>}
     TaiLieuHay
   </Link>;
 }
@@ -120,7 +126,7 @@ export function SiteHeader({ mode = 'public' }) {
     {user.role === 'admin' && mode !== 'admin' && <Link to="/admin">Quản trị</Link>}
     <span className="account-name" title={user.username}>{user.username}</span>
     <button className="button button-outline" type="button" disabled={pending} onClick={signOut}>Đăng xuất</button>
-  </div> : !loading && <Link className="button button-primary" to="/login">Đăng nhập</Link>;
+  </div> : !loading && <Link className="button button-primary" to="/login"><Icon name="user" /> Đăng nhập</Link>;
 
   return <header className="site-header">
     {mode === 'public' ? (

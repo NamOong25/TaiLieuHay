@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { courseGroups, courses } from './catalog-data.js';
 import { CourseImage, Icon, lessonLink } from './shared.jsx';
@@ -10,36 +10,13 @@ const groups = new Map(courseGroups.map((group) => [group.id, group]));
 const etsCourses = (groups.get('toeic-2022')?.courseIds ?? []).map((id) => courseIndex.get(id)).filter(Boolean);
 
 const topics = [
-  { id: 'toeic-2022', icon: 'layers', image: 'ets', short: 'Luyện đề', caption: 'Luyện bộ đề ETS 2022 theo từng Part.', unit: 'đề luyện' },
-  { id: 'chien-thuat-lam-bai', icon: 'award', image: 'audio', short: 'Chiến thuật', caption: 'Nắm cách xử lý từng dạng câu hỏi.', unit: 'khóa học' },
+  { id: 'toeic-2022', icon: 'document', image: 'study-hero', short: 'ETS 2022', caption: 'Luyện bộ đề ETS 2022 theo từng Part.', unit: 'đề luyện' },
   { id: 'on-ngu-phap', icon: 'book', image: 'grammar', short: 'Ngữ pháp', caption: 'Củng cố từ loại, cấu trúc câu và các chủ điểm thường gặp.', unit: 'bài học' },
+  { id: 'chien-thuat-lam-bai', icon: 'target', image: 'audio', short: 'Chiến thuật', caption: 'Nắm cách xử lý từng dạng câu hỏi.', unit: 'khóa học' },
   { id: 'toeic-2023', icon: 'layers', image: 'study', short: 'TOEIC 2023', caption: 'Luyện bộ đề ETS 2023 theo từng Part.', unit: 'đề luyện' },
 ].filter(({ id }) => groups.get(id)?.courseIds.length);
 
 const slideInterval = 7000;
-
-function useScrollReveal(root) {
-  useEffect(() => {
-    if (!root.current || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('home-in-view');
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.15 });
-    root.current.querySelectorAll('[data-home-reveal]').forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [root]);
-}
-
-function placeSpotlight(event) {
-  if (event.pointerType !== 'mouse') return;
-  const card = event.currentTarget;
-  const bounds = card.getBoundingClientRect();
-  card.style.setProperty('--spot-x', `${event.clientX - bounds.left}px`);
-  card.style.setProperty('--spot-y', `${event.clientY - bounds.top}px`);
-}
 
 function HomeShowcase({ slides }) {
   const [active, setActive] = useState(0);
@@ -114,15 +91,14 @@ function HomeShowcase({ slides }) {
 function HomeTopicCard({ topic }) {
   const group = groups.get(topic.id);
   const count = topic.unit === 'bài học' ? group.courseIds.reduce((sum, id) => sum + (courseIndex.get(id)?.lessons.length ?? 0), 0) : group.courseIds.length;
-  return <li data-home-reveal>
-    <Link className="home-topic-card" to={groupLink(topic.id)} onPointerMove={placeSpotlight}>
-      <div className="home-topic-media"><CourseImage name={topic.image} /></div>
+  return <li>
+    <Link className="home-topic-card" to={groupLink(topic.id)}>
+      <span className="home-topic-icon"><Icon name={topic.icon} /></span>
       <div className="home-topic-body">
-        <div className="home-topic-meta"><span className="home-topic-icon"><Icon name={topic.icon} /></span><span>{count} {topic.unit}</span></div>
         <h3>{group.title}</h3>
-        <p>{topic.caption}</p>
-        <span className="home-topic-arrow" aria-hidden="true"><Icon name="arrow" /></span>
+        <p>{count} {topic.unit}</p>
       </div>
+      <span className="home-topic-arrow" aria-hidden="true"><Icon name="chevron" /></span>
     </Link>
   </li>;
 }
@@ -131,12 +107,12 @@ function RecentTests() {
   if (!etsCourses.length) return null;
   return <section className="home-tests" aria-labelledby="home-tests-title">
     <div className="shell home-tests-panel">
-      <div className="home-section-heading" data-home-reveal>
+      <div className="home-section-heading">
         <h2 id="home-tests-title">Đề ETS 2022 mới thêm</h2>
         <Link className="home-text-link" to={groupLink('toeic-2022')}>Xem tất cả {etsCourses.length} đề <Icon name="arrow" /></Link>
       </div>
       <ul className="home-test-list">
-        {etsCourses.slice(-3).reverse().map((course) => <li key={course.id} data-home-reveal>
+        {etsCourses.slice(-3).reverse().map((course) => <li key={course.id}>
           <Link className="home-test-link" to={lessonLink(course.id, course.lessons[0])}>
             <span className="home-test-icon"><Icon name="play" /></span>
             <span><strong>{course.title}</strong><small>{course.lessons.length} video · {course.duration}</small></span>
@@ -149,18 +125,14 @@ function RecentTests() {
 }
 
 export default function HomePage() {
-  const home = useRef(null);
-  useScrollReveal(home);
-  return <main className="home-page" ref={home}>
+  return <main className="home-page">
     <section className="home-hero" aria-labelledby="home-title">
-      <span className="home-hero-glow" aria-hidden="true" />
       <div className="shell home-hero-layout">
         <div className="home-hero-copy">
-          <h1 id="home-title">Luyện TOEIC <em>theo cách của bạn.</em></h1>
+          <h1 id="home-title">Luyện TOEIC <span>theo cách của bạn</span></h1>
           <p>Luyện bộ đề ETS, học chiến thuật từng Part và ôn ngữ pháp qua video.</p>
           <div className="home-hero-actions">
-            {etsCourses.length > 0 && <Link to={groupLink('toeic-2022')} className="button home-primary">Bắt đầu luyện đề <Icon name="arrow" /></Link>}
-            <a href="#danh-muc-hoc" className="button home-secondary">Khám phá danh mục <Icon name="chevronDown" /></a>
+            <Link to="/courses" className="button button-primary">Xem khóa học <Icon name="chevron" /></Link>
           </div>
         </div>
         {topics.length > 0 && <HomeShowcase slides={topics} />}
@@ -168,7 +140,7 @@ export default function HomePage() {
     </section>
     <section id="danh-muc-hoc" className="home-topics" aria-labelledby="home-topics-title">
       <div className="shell">
-        <div className="home-section-heading" data-home-reveal>
+        <div className="home-section-heading">
           <h2 id="home-topics-title">Danh mục học</h2>
           <Link className="home-text-link" to="/courses">Tất cả khóa học <Icon name="arrow" /></Link>
         </div>
